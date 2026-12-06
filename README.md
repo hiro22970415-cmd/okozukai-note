@@ -1,4 +1,4 @@
-[code_artifact_スマホ設定画面修正版.html](https://github.com/user-attachments/files/35940728/code_artifact_.html)
+[Uploading code_artifact_スマホ初期画面修正版.html…]()
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -18,13 +18,72 @@
   <script src="https://apis.google.com/js/api.js" async defer></script>
 
   <style>
+    /* 画面幅の計算を統一し、子要素がスマホ幅を押し広げないようにする */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
     html, body {
+      width: 100%;
       max-width: 100%;
-      overflow-x: hidden;
+      min-width: 0;
+      margin: 0;
+      overflow-x: clip;
     }
     body {
       font-family: 'Inter', 'Noto Sans JP', sans-serif;
       -webkit-tap-highlight-color: transparent;
+    }
+    /* メイン領域・カレンダーを常に表示領域内へ収める */
+    header, main, footer, section, #calendarView, #historyView {
+      min-width: 0;
+      max-width: 100%;
+    }
+    main {
+      width: 100%;
+    }
+    #calendarGrid {
+      width: 100%;
+      min-width: 0;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+    #calendarGrid > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+    /* 小型スマートフォンでは余白・文字サイズを調整 */
+    @media (max-width: 480px) {
+      .app-title {
+        font-size: clamp(0.88rem, 3.8vw, 1.05rem);
+        line-height: 1.2;
+      }
+      main {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+      #summarySection {
+        padding: 0.75rem;
+        border-radius: 1.15rem;
+      }
+      #summarySection > div:first-child {
+        align-items: flex-start;
+      }
+      #summarySection > div:first-child > button {
+        max-width: 100%;
+        white-space: normal;
+      }
+      #calendarView {
+        border-radius: 1rem;
+      }
+      #calendarGrid > button {
+        padding-left: 0.15rem;
+        padding-right: 0.15rem;
+      }
+      #calendarGrid .text-xs,
+      #calendarGrid .text-\[10px\] {
+        overflow-wrap: anywhere;
+      }
     }
     .app-title {
       font-size: clamp(1.05rem, 4.2vw, 1.5rem);
@@ -39,6 +98,16 @@
       max-width: 2.25rem;
       max-height: 2.25rem;
       flex: 0 0 auto;
+    }
+    @media (max-width: 380px) {
+      #headerSyncBtn {
+        padding-left: 0.45rem;
+        padding-right: 0.45rem;
+      }
+      #headerSettingsBtn {
+        padding-left: 0.6rem;
+        padding-right: 0.6rem;
+      }
     }
     /* カスタムスクロールバー */
     ::-webkit-scrollbar {
