@@ -1,4 +1,4 @@
-[code_artifact.html](https://github.com/user-attachments/files/35940159/code_artifact.html)
+[code_artifact.html](https://github.com/user-attachments/files/35940225/code_artifact.html)
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -18,9 +18,6 @@
   <script src="https://apis.google.com/js/api.js" async defer></script>
 
   <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
     html, body {
       max-width: 100%;
       overflow-x: hidden;
@@ -29,8 +26,19 @@
       font-family: 'Inter', 'Noto Sans JP', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    .app-title-fluid {
+    .app-title {
       font-size: clamp(1.05rem, 4.2vw, 1.5rem);
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+    .modal-close-btn {
+      width: 2.25rem;
+      height: 2.25rem;
+      min-width: 2.25rem;
+      min-height: 2.25rem;
+      max-width: 2.25rem;
+      max-height: 2.25rem;
+      flex: 0 0 auto;
     }
     /* カスタムスクロールバー */
     ::-webkit-scrollbar {
@@ -105,32 +113,32 @@
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full px-4 sm:px-0"></div>
 
   <!-- ヘッダー -->
-  <header class="bg-white border-b border-amber-100 sticky top-0 z-30 shadow-sm w-full">
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 min-w-0">
-      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+  <header class="bg-white border-b border-amber-100 sticky top-0 z-30 shadow-sm w-full max-w-full">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2 min-w-0">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm text-base sm:text-lg shrink-0">
           <i class="fa-solid fa-coins"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="app-title-fluid font-bold text-slate-800 leading-tight truncate">おてつだい＆おこづかい帳</h1>
-          <p class="text-[11px] text-slate-500 hidden sm:block truncate">毎日の頑張りを記録して楽しくおこづかい管理</p>
+          <h1 class="app-title font-bold text-slate-800 truncate">おてつだい＆おこづかい帳</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block">毎日の頑張りを記録して楽しくおこづかい管理</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <!-- Google Drive 同期ステータスバッジ -->
-        <button type="button" id="headerSyncBtn" onclick="openSettingsModal('sync')" title="データ同期・バックアップ設定" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+        <button id="headerSyncBtn" onclick="openSettingsModal('sync')" title="データ同期・バックアップ設定" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition shrink-0">
           <i id="syncStatusIcon" class="fa-brands fa-google-drive text-slate-500"></i>
           <span id="syncStatusText" class="hidden md:inline">ローカル保存</span>
         </button>
 
         <!-- ロックボタン（PIN有効時のみ表示） -->
-        <button type="button" id="headerLockBtn" onclick="lockApp()" title="画面をロック" class="hidden p-2 sm:p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 transition">
+        <button id="headerLockBtn" onclick="lockApp()" title="画面をロック" class="hidden p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 transition shrink-0">
           <i class="fa-solid fa-lock"></i>
         </button>
 
         <!-- 設定ボタン -->
-        <button type="button" id="headerSettingsBtn" onclick="openSettingsModal('general')" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-medium shadow-sm transition">
+        <button id="headerSettingsBtn" onclick="openSettingsModal('general')" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-medium shadow-sm transition shrink-0">
           <i class="fa-solid fa-gear"></i>
           <span>設定</span>
         </button>
@@ -315,15 +323,15 @@
   <!-- モーダル1: 日別お手伝い登録・編集モーダル -->
   <!-- ===================================================================== -->
   <div id="dayModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden animate-modal flex flex-col max-h-[90vh]">
+    <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden animate-modal flex flex-col max-h-[90vh] min-w-0">
       <!-- モーダルヘッダー -->
-      <div id="dayModalHeader" class="px-5 py-4 text-white flex items-center justify-between">
-        <div>
-          <div id="dayModalChildName" class="text-xs font-bold opacity-90">子供1</div>
-          <h3 id="dayModalDateTitle" class="text-lg sm:text-xl font-extrabold">2026年12月6日 (日)</h3>
+      <div id="dayModalHeader" class="px-5 py-4 text-white flex items-center justify-between gap-2 min-w-0">
+        <div class="min-w-0">
+          <div id="dayModalChildName" class="text-xs font-bold opacity-90 truncate">子供1</div>
+          <h3 id="dayModalDateTitle" class="text-lg sm:text-xl font-extrabold truncate">2026年12月6日 (日)</h3>
         </div>
-        <button onclick="closeDayModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition">
-          <i class="fa-solid fa-xmark text-lg"></i>
+        <button type="button" onclick="closeDayModal()" aria-label="閉じる" class="modal-close-btn w-9 h-9 shrink-0 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-lg leading-none transition">
+          <i class="fa-solid fa-xmark text-base leading-none"></i>
         </button>
       </div>
 
@@ -369,14 +377,14 @@
   <!-- モーダル2: おこづかいを渡す（支給登録・編集）モーダル -->
   <!-- ===================================================================== -->
   <div id="payoutModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-modal">
-      <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-hand-holding-dollar text-lg"></i>
-          <h3 id="payoutModalTitle" class="text-lg font-bold">おこづかいを渡す</h3>
+    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-modal min-w-0">
+      <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <i class="fa-solid fa-hand-holding-dollar text-lg shrink-0"></i>
+          <h3 id="payoutModalTitle" class="text-lg font-bold truncate">おこづかいを渡す</h3>
         </div>
-        <button onclick="closePayoutModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition">
-          <i class="fa-solid fa-xmark"></i>
+        <button type="button" onclick="closePayoutModal()" aria-label="閉じる" class="modal-close-btn w-9 h-9 shrink-0 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-lg leading-none transition">
+          <i class="fa-solid fa-xmark text-base leading-none"></i>
         </button>
       </div>
 
@@ -426,37 +434,37 @@
   <!-- ===================================================================== -->
   <!-- モーダル3: 設定モーダル（子供の名前・お手伝いメニュー・Google Drive・PIN） -->
   <!-- ===================================================================== -->
-  <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden p-0 sm:p-4 items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-none sm:max-w-xl h-[92dvh] sm:h-auto sm:max-h-[88vh] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden overflow-x-hidden animate-modal flex flex-col min-w-0">
+  <div id="settingsModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden p-0 items-end justify-center sm:p-4 sm:items-center">
+    <div class="bg-white w-full max-w-none h-[92dvh] rounded-t-2xl sm:w-full sm:max-w-xl sm:h-auto sm:max-h-[90vh] sm:rounded-2xl shadow-2xl overflow-hidden animate-modal flex flex-col min-w-0">
       <!-- ヘッダー -->
-      <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-slate-800 text-white flex items-center justify-between shrink-0 min-w-0">
+      <div class="px-4 sm:px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between gap-2 shrink-0 min-w-0">
         <div class="flex items-center gap-2 min-w-0">
           <i class="fa-solid fa-gear text-amber-400 shrink-0"></i>
           <h3 class="text-base sm:text-lg font-bold truncate">アプリ設定</h3>
         </div>
-        <button type="button" onclick="closeSettingsModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition shrink-0">
-          <i class="fa-solid fa-xmark"></i>
+        <button type="button" onclick="closeSettingsModal()" aria-label="閉じる" class="modal-close-btn w-9 h-9 shrink-0 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-lg leading-none transition">
+          <i class="fa-solid fa-xmark text-base leading-none"></i>
         </button>
       </div>
 
       <!-- 設定タブナビゲーション（均等3列） -->
-      <div class="grid grid-cols-3 w-full border-b border-slate-200 bg-slate-50 px-1.5 pt-2 gap-1 shrink-0 min-w-0">
-        <button type="button" onclick="switchSettingsTab('general')" id="stab-general" class="settings-tab min-w-0 px-1.5 py-2.5 rounded-t-xl text-[11px] sm:text-sm font-bold text-center transition flex flex-col sm:flex-row items-center justify-center gap-1">
-          <i class="fa-solid fa-children"></i>
-          <span class="truncate max-w-full">子供・ロック</span>
+      <div class="grid grid-cols-3 w-full border-b border-slate-200 bg-slate-50 px-2 pt-2 gap-1 shrink-0 min-w-0">
+        <button type="button" onclick="switchSettingsTab('general')" id="stab-general" class="settings-tab min-w-0 w-full px-1.5 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center transition">
+          <i class="fa-solid fa-children shrink-0"></i>
+          <span class="truncate">子供・ロック</span>
         </button>
-        <button type="button" onclick="switchSettingsTab('chores')" id="stab-chores" class="settings-tab min-w-0 px-1.5 py-2.5 rounded-t-xl text-[11px] sm:text-sm font-bold text-center transition flex flex-col sm:flex-row items-center justify-center gap-1">
-          <i class="fa-solid fa-broom"></i>
-          <span class="truncate max-w-full">お手伝いメニュー</span>
+        <button type="button" onclick="switchSettingsTab('chores')" id="stab-chores" class="settings-tab min-w-0 w-full px-1.5 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center transition">
+          <i class="fa-solid fa-broom shrink-0"></i>
+          <span class="truncate">お手伝いメニュー</span>
         </button>
-        <button type="button" onclick="switchSettingsTab('sync')" id="stab-sync" class="settings-tab min-w-0 px-1.5 py-2.5 rounded-t-xl text-[11px] sm:text-sm font-bold text-center transition flex flex-col sm:flex-row items-center justify-center gap-1">
-          <i class="fa-brands fa-google-drive"></i>
-          <span class="truncate max-w-full">Drive・保存</span>
+        <button type="button" onclick="switchSettingsTab('sync')" id="stab-sync" class="settings-tab min-w-0 w-full px-1.5 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center transition">
+          <i class="fa-brands fa-google-drive shrink-0"></i>
+          <span class="truncate">Drive・保存</span>
         </button>
       </div>
 
       <!-- 設定コンテンツエリア -->
-      <div class="p-4 sm:p-5 overflow-y-auto overflow-x-hidden flex-1 space-y-6 min-w-0">
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-6 min-w-0">
 
         <!-- タブ1: 子供の名前・テーマ・PINロック -->
         <div id="scontent-general" class="space-y-6 min-w-0">
@@ -464,16 +472,16 @@
           <div class="space-y-3 min-w-0">
             <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
               <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-user-pen"></i></span>
-              <span>お子さまの名前・テーマカラー</span>
+              <span class="min-w-0 truncate">お子さまの名前・テーマカラー</span>
             </h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 min-w-0">
               <!-- 子供1 -->
               <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2.5 min-w-0">
                 <label class="block text-xs font-bold text-slate-500">1人目のお名前</label>
                 <input type="text" id="settingChildName0" maxlength="12" placeholder="例: たろう" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
-                <div class="flex items-center gap-2 pt-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 pt-1 min-w-0">
                   <span class="text-xs text-slate-500 shrink-0">カラー:</span>
-                  <select id="settingChildColor0" class="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium">
+                  <select id="settingChildColor0" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium">
                     <option value="orange">オレンジ（元気）</option>
                     <option value="sky">スカイブルー（さわやか）</option>
                     <option value="emerald">エメラルド（やさしい）</option>
@@ -487,9 +495,9 @@
               <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2.5 min-w-0">
                 <label class="block text-xs font-bold text-slate-500">2人目のお名前</label>
                 <input type="text" id="settingChildName1" maxlength="12" placeholder="例: はなこ" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
-                <div class="flex items-center gap-2 pt-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 pt-1 min-w-0">
                   <span class="text-xs text-slate-500 shrink-0">カラー:</span>
-                  <select id="settingChildColor1" class="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium">
+                  <select id="settingChildColor1" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium">
                     <option value="sky">スカイブルー（さわやか）</option>
                     <option value="orange">オレンジ（元気）</option>
                     <option value="emerald">エメラルド（やさしい）</option>
@@ -514,7 +522,7 @@
               <div class="min-w-0">
                 <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
                   <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-shield-halved"></i></span>
-                  <span>保護者用4桁PINロック</span>
+                  <span class="truncate">保護者用4桁PINロック</span>
                 </h4>
                 <p class="text-xs text-slate-500 mt-0.5">子供が勝手に操作できないよう暗証番号を設定します</p>
               </div>
@@ -525,11 +533,11 @@
             </div>
 
             <div id="pinSettingFields" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-end gap-3 min-w-0">
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1">
                 <label class="block text-xs font-bold text-slate-600 mb-1">4桁の暗証番号（数字のみ）</label>
-                <input type="password" id="settingPinCode" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="例: 1234" class="w-36 max-w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                <input type="password" id="settingPinCode" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="例: 1234" class="w-full max-w-[10rem] min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-400" />
               </div>
-              <button type="button" onclick="savePinSettings()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+              <button type="button" onclick="savePinSettings()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition shrink-0">
                 PINを保存
               </button>
             </div>
@@ -572,8 +580,8 @@
                 <input type="number" id="chorePriceInput" required min="1" max="10000" step="1" placeholder="20" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
               </div>
             </div>
-            <div class="flex justify-end gap-2">
-              <button type="button" id="cancelChoreEditBtn" onclick="resetChoreForm()" class="hidden px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-600">
+            <div class="flex flex-wrap justify-end gap-2">
+              <button type="button" id="cancelChoreEditBtn" onclick="resetChoreForm()" class="hidden px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-600">
                 キャンセル
               </button>
               <button type="submit" id="submitChoreBtn" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition">
@@ -591,14 +599,14 @@
         <!-- タブ3: Google Drive連携 & JSONバックアップ -->
         <div id="scontent-sync" class="hidden space-y-5 min-w-0">
           <!-- Google Drive 同期セクション -->
-          <div class="p-3.5 sm:p-4 rounded-2xl border border-sky-200 bg-sky-50/50 space-y-3.5 min-w-0">
+          <div class="p-4 rounded-2xl border border-sky-200 bg-sky-50/50 space-y-3.5 min-w-0">
             <div class="flex items-start justify-between gap-2 min-w-0">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-white shadow-xs flex items-center justify-center text-sky-600 text-lg shrink-0">
                   <i class="fa-brands fa-google-drive"></i>
                 </div>
                 <div class="min-w-0">
-                  <h4 class="font-bold text-sm text-slate-800">Google Drive 複数端末同期</h4>
+                  <h4 class="font-bold text-sm text-slate-800 truncate">Google Drive 複数端末同期</h4>
                   <p class="text-xs text-slate-500">GoogleアカウントのDrive専用領域にデータを保存・共有します</p>
                 </div>
               </div>
@@ -609,8 +617,8 @@
             <div class="space-y-1.5 min-w-0">
               <label class="block text-xs font-bold text-slate-700">Google OAuth クライアントID（Webアプリケーション）</label>
               <div class="flex flex-col sm:flex-row gap-2 min-w-0">
-                <input type="text" id="gdriveClientIdInput" placeholder="xxxxxxxxxxxx-xxxxxxxxxxxxxxxx.apps.googleusercontent.com" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-400" />
-                <button type="button" onclick="saveGdriveClientId()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold whitespace-nowrap transition shrink-0">
+                <input type="text" id="gdriveClientIdInput" placeholder="xxxxxxxxxxxx-xxxxxxxxxxxxxxxx.apps.googleusercontent.com" class="w-full min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                <button type="button" onclick="saveGdriveClientId()" class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold whitespace-nowrap transition shrink-0">
                   ID保存
                 </button>
               </div>
@@ -621,7 +629,7 @@
 
             <!-- サインイン・同期ボタン群 -->
             <div class="flex flex-wrap items-center gap-2 pt-1 min-w-0">
-              <button type="button" id="gdriveSignInBtn" onclick="handleGdriveSignIn()" class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
+              <button type="button" id="gdriveSignInBtn" onclick="handleGdriveSignIn()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition flex items-center justify-center gap-1.5">
                 <i class="fa-brands fa-google"></i>
                 <span>Googleでサインイン</span>
               </button>
@@ -642,29 +650,29 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-sky-200/70 text-xs min-w-0">
               <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700 min-w-0">
                 <input type="checkbox" id="gdriveAutoSyncCheck" onchange="toggleGdriveAutoSync()" class="rounded text-sky-600 focus:ring-sky-500 shrink-0" />
-                <span>変更時に自動でGoogle Driveへ保存する</span>
+                <span class="truncate">変更時に自動でGoogle Driveへ保存する</span>
               </label>
-              <span id="gdriveLastSyncLabel" class="text-[11px] text-slate-500">最終同期: なし</span>
+              <span id="gdriveLastSyncLabel" class="text-[11px] text-slate-500 shrink-0">最終同期: なし</span>
             </div>
           </div>
 
           <!-- 手動JSONエクスポート / インポート -->
-          <div class="p-3.5 sm:p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3 min-w-0">
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3 min-w-0">
             <div class="min-w-0">
               <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
                 <i class="fa-solid fa-file-export text-slate-600 shrink-0"></i>
-                <span>ファイルでのバックアップ・復元（JSON）</span>
+                <span class="truncate">ファイルでのバックアップ・復元（JSON）</span>
               </h4>
               <p class="text-xs text-slate-500 mt-0.5">LINEやAirDropなどで別端末にファイルを送ってデータを移行・共有することもできます</p>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2.5 min-w-0">
-              <button type="button" onclick="exportJsonData()" class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5">
+              <button type="button" onclick="exportJsonData()" class="w-full sm:w-auto flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-download text-amber-600"></i>
                 <span>JSONファイルを書き出し</span>
               </button>
 
-              <label class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <label class="w-full sm:w-auto flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-upload text-emerald-600"></i>
                 <span>JSONファイルを読み込み</span>
                 <input type="file" id="jsonImportInput" accept=".json,application/json" onchange="importJsonData(event)" class="hidden" />
@@ -676,8 +684,8 @@
       </div>
 
       <!-- フッター -->
-      <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
-        <button type="button" onclick="closeSettingsModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold transition">
+      <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
+        <button type="button" onclick="closeSettingsModal()" class="w-full sm:w-auto px-6 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold transition">
           閉じる
         </button>
       </div>
@@ -1536,12 +1544,11 @@
       ['general', 'chores', 'sync'].forEach((t) => {
         const btn = document.getElementById(`stab-${t}`);
         const content = document.getElementById(`scontent-${t}`);
-        if (!btn || !content) return;
         if (t === tabName) {
-          btn.className = 'settings-tab min-w-0 px-1.5 py-2.5 rounded-t-xl text-[11px] sm:text-sm font-bold text-center bg-white text-slate-800 border-t border-x border-slate-200 -mb-px transition flex flex-col sm:flex-row items-center justify-center gap-1';
+          btn.className = 'settings-tab min-w-0 w-full px-1.5 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center bg-white text-slate-800 border-t border-x border-slate-200 -mb-px transition';
           content.classList.remove('hidden');
         } else {
-          btn.className = 'settings-tab min-w-0 px-1.5 py-2.5 rounded-t-xl text-[11px] sm:text-sm font-bold text-center text-slate-500 hover:text-slate-700 transition flex flex-col sm:flex-row items-center justify-center gap-1';
+          btn.className = 'settings-tab min-w-0 w-full px-1.5 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center text-slate-500 hover:text-slate-700 transition';
           content.classList.add('hidden');
         }
       });
