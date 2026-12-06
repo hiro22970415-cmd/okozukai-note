@@ -1,4 +1,4 @@
-[Uploading code_artifact_スマホ初期画面修正版.html…]()
+[おてつだい＆おこづかい帳.html](https://github.com/user-attachments/files/35953265/default.html)
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -10,7 +10,7 @@
   <!-- Google Fonts: Inter & Noto Sans JP -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <!-- Google Identity Services & API Client (for Google Drive Sync) -->
@@ -18,101 +18,54 @@
   <script src="https://apis.google.com/js/api.js" async defer></script>
 
   <style>
-    /* 画面幅の計算を統一し、子要素がスマホ幅を押し広げないようにする */
-    *,
-    *::before,
-    *::after {
+    /* 全要素ボックスサイズ統一と縦画面スクロール・横はみ出し防止 */
+    *, *::before, *::after {
       box-sizing: border-box;
     }
+
     html, body {
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
+      max-width: 100vw;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       margin: 0;
-      overflow-x: clip;
+      padding: 0;
     }
+
     body {
       font-family: 'Inter', 'Noto Sans JP', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    /* メイン領域・カレンダーを常に表示領域内へ収める */
-    header, main, footer, section, #calendarView, #historyView {
-      min-width: 0;
-      max-width: 100%;
-    }
-    main {
-      width: 100%;
-    }
-    #calendarGrid {
-      width: 100%;
-      min-width: 0;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-    }
-    #calendarGrid > * {
-      min-width: 0;
-      max-width: 100%;
-    }
-    /* 小型スマートフォンでは余白・文字サイズを調整 */
-    @media (max-width: 480px) {
-      .app-title {
-        font-size: clamp(0.88rem, 3.8vw, 1.05rem);
-        line-height: 1.2;
-      }
-      main {
-        padding-left: 0.5rem;
-        padding-right: 0.5rem;
-      }
-      #summarySection {
-        padding: 0.75rem;
-        border-radius: 1.15rem;
-      }
-      #summarySection > div:first-child {
-        align-items: flex-start;
-      }
-      #summarySection > div:first-child > button {
-        max-width: 100%;
-        white-space: normal;
-      }
-      #calendarView {
-        border-radius: 1rem;
-      }
-      #calendarGrid > button {
-        padding-left: 0.15rem;
-        padding-right: 0.15rem;
-      }
-      #calendarGrid .text-xs,
-      #calendarGrid .text-\[10px\] {
-        overflow-wrap: anywhere;
-      }
-    }
+
+    /* レスポンシブタイトル（縦画面でもはみ出さない） */
     .app-title {
       font-size: clamp(1.05rem, 4.2vw, 1.5rem);
-      line-height: 1.2;
+      line-height: 1.25;
       overflow-wrap: anywhere;
     }
+
+    /* モーダル閉じるボタン（36px x 36px 固定） */
     .modal-close-btn {
-      width: 2.25rem;
-      height: 2.25rem;
-      min-width: 2.25rem;
-      min-height: 2.25rem;
-      max-width: 2.25rem;
-      max-height: 2.25rem;
-      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      min-height: 36px;
+      max-width: 36px;
+      max-height: 36px;
+      flex: 0 0 36px;
     }
-    @media (max-width: 380px) {
-      #headerSyncBtn {
-        padding-left: 0.45rem;
-        padding-right: 0.45rem;
-      }
-      #headerSettingsBtn {
-        padding-left: 0.6rem;
-        padding-right: 0.6rem;
-      }
+
+    /* カレンダー7列均等グリッド（縦画面でも潰れない） */
+    .calendar-7col {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      width: 100%;
     }
+
     /* カスタムスクロールバー */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
     }
     ::-webkit-scrollbar-track {
       background: #f1f5f9;
@@ -124,90 +77,95 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
+
     /* モーダルアニメーション */
-    @keyframes fadeInScale {
+    @keyframes fadeInUp {
       from {
         opacity: 0;
-        transform: scale(0.96);
+        transform: translateY(12px);
       }
       to {
         opacity: 1;
-        transform: scale(1);
+        transform: translateY(0);
       }
     }
     .animate-modal {
-      animation: fadeInScale 0.18s ease-out forwards;
+      animation: fadeInUp 0.18s ease-out forwards;
     }
   </style>
 </head>
-<body class="bg-amber-50/60 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-amber-50/60 text-slate-800 min-h-dvh flex flex-col">
 
+  <!-- ===================================================================== -->
   <!-- PINロック画面オーバーレイ -->
-  <div id="pinLockOverlay" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm hidden flex-col items-center justify-center p-4 text-white">
-    <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 sm:p-8 w-full max-w-sm shadow-2xl text-center">
-      <div class="w-16 h-16 bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+  <!-- ===================================================================== -->
+  <div id="pinLockOverlay" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm hidden flex-col items-center justify-center p-4 text-white overflow-y-auto">
+    <div class="bg-slate-800 border border-slate-700 rounded-3xl p-5 sm:p-7 w-full max-w-sm shadow-2xl text-center my-auto">
+      <div class="w-14 h-14 bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
         <i class="fa-solid fa-lock"></i>
       </div>
-      <h2 class="text-xl font-bold mb-1">保護者ロック</h2>
-      <p class="text-sm text-slate-400 mb-6">4桁の暗証番号を入力してください</p>
+      <h2 class="text-lg sm:text-xl font-bold mb-1">保護者ロック</h2>
+      <p class="text-xs sm:text-sm text-slate-400 mb-5">4桁の暗証番号を入力してください</p>
       
       <!-- PINドット表示 -->
-      <div id="pinDots" class="flex justify-center gap-4 mb-6">
-        <div class="w-4 h-4 rounded-full border-2 border-slate-500 transition-colors"></div>
-        <div class="w-4 h-4 rounded-full border-2 border-slate-500 transition-colors"></div>
-        <div class="w-4 h-4 rounded-full border-2 border-slate-500 transition-colors"></div>
-        <div class="w-4 h-4 rounded-full border-2 border-slate-500 transition-colors"></div>
+      <div id="pinDots" class="flex justify-center gap-4 mb-5">
+        <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-500 transition-colors"></div>
+        <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-500 transition-colors"></div>
+        <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-500 transition-colors"></div>
+        <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-500 transition-colors"></div>
       </div>
-      <p id="pinErrorMsg" class="text-rose-400 text-xs h-4 mb-3 font-medium"></p>
+      <p id="pinErrorMsg" class="text-rose-400 text-xs h-4 mb-2 font-medium"></p>
 
       <!-- テンキー -->
-      <div class="grid grid-cols-3 gap-3 max-w-[260px] mx-auto">
-        <button type="button" onclick="enterPinDigit('1')" class="pin-btn h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-xl font-semibold transition">1</button>
-        <button type="button" onclick="enterPinDigit('2')" class="pin-btn h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-xl font-semibold transition">2</button>
-        <button type="button" onclick="enterPinDigit('3')" class="pin-btn h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-xl font-semibold transition">3</button>
-        <button type="button" onclick="enterPinDigit('4')" class="pin-btn h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-xl font-semibold transition">4</button>
-        <button type="button" onclick="enterPinDigit('5')" class="pin-btn h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-xl font-semibold transition">5</button>
-        <button type="button" onclick="enterPinDigit('6')" class="pin-btn h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-xl font-semibold transition">6</button>
-        <button type="button" onclick="enterPinDigit('7')" class="pin-btn h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-xl font-semibold transition">7</button>
-        <button type="button" onclick="enterPinDigit('8')" class="pin-btn h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-xl font-semibold transition">8</button>
-        <button type="button" onclick="enterPinDigit('9')" class="pin-btn h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-xl font-semibold transition">9</button>
-        <button type="button" onclick="clearPinInput()" class="h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 text-sm text-slate-400 font-medium transition">クリア</button>
-        <button type="button" onclick="enterPinDigit('0')" class="pin-btn h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-xl font-semibold transition">0</button>
-        <button type="button" onclick="backspacePinDigit()" class="h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition flex items-center justify-center"><i class="fa-solid fa-delete-left"></i></button>
+      <div class="grid grid-cols-3 gap-2.5 max-w-[250px] mx-auto">
+        <button type="button" onclick="enterPinDigit('1')" class="h-12 sm:h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-lg sm:text-xl font-semibold transition">1</button>
+        <button type="button" onclick="enterPinDigit('2')" class="h-12 sm:h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-lg sm:text-xl font-semibold transition">2</button>
+        <button type="button" onclick="enterPinDigit('3')" class="h-12 sm:h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-lg sm:text-xl font-semibold transition">3</button>
+        <button type="button" onclick="enterPinDigit('4')" class="h-12 sm:h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-lg sm:text-xl font-semibold transition">4</button>
+        <button type="button" onclick="enterPinDigit('5')" class="h-12 sm:h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-lg sm:text-xl font-semibold transition">5</button>
+        <button type="button" onclick="enterPinDigit('6')" class="h-12 sm:h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-lg sm:text-xl font-semibold transition">6</button>
+        <button type="button" onclick="enterPinDigit('7')" class="h-12 sm:h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-lg sm:text-xl font-semibold transition">7</button>
+        <button type="button" onclick="enterPinDigit('8')" class="h-12 sm:h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-lg sm:text-xl font-semibold transition">8</button>
+        <button type="button" onclick="enterPinDigit('9')" class="h-12 sm:h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-lg sm:text-xl font-semibold transition">9</button>
+        <button type="button" onclick="clearPinInput()" class="h-12 sm:h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm text-slate-400 font-medium transition">クリア</button>
+        <button type="button" onclick="enterPinDigit('0')" class="h-12 sm:h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-lg sm:text-xl font-semibold transition">0</button>
+        <button type="button" onclick="backspacePinDigit()" class="h-12 sm:h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition flex items-center justify-center"><i class="fa-solid fa-delete-left"></i></button>
       </div>
     </div>
   </div>
 
   <!-- トースト通知 -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full px-4 sm:px-0"></div>
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full px-4 sm:px-0"></div>
 
+  <!-- ===================================================================== -->
   <!-- ヘッダー -->
-  <header class="bg-white border-b border-amber-100 sticky top-0 z-30 shadow-sm w-full max-w-full">
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2 min-w-0">
+  <!-- ===================================================================== -->
+  <header class="bg-white border-b border-amber-100 sticky top-0 z-30 shadow-xs w-full">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 min-w-0">
       <div class="flex items-center gap-2 min-w-0 flex-1">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm text-base sm:text-lg shrink-0">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-xs text-sm sm:text-lg shrink-0">
           <i class="fa-solid fa-coins"></i>
         </div>
-        <div class="min-w-0">
-          <h1 class="app-title font-bold text-slate-800 truncate">おてつだい＆おこづかい帳</h1>
-          <p class="text-[11px] text-slate-500 hidden sm:block">毎日の頑張りを記録して楽しくおこづかい管理</p>
+        <div class="min-w-0 flex-1">
+          <h1 class="app-title font-extrabold text-slate-800 truncate">おてつだい＆おこづかい帳</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block truncate">毎日の頑張りを記録して楽しくおこづかい管理</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <!-- Google Drive 同期ステータスバッジ -->
-        <button id="headerSyncBtn" onclick="openSettingsModal('sync')" title="データ同期・バックアップ設定" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition shrink-0">
+        <button type="button" id="headerSyncBtn" onclick="openSettingsModal('sync')" title="データ同期・バックアップ設定" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition shrink-0">
           <i id="syncStatusIcon" class="fa-brands fa-google-drive text-slate-500"></i>
           <span id="syncStatusText" class="hidden md:inline">ローカル保存</span>
         </button>
 
         <!-- ロックボタン（PIN有効時のみ表示） -->
-        <button id="headerLockBtn" onclick="lockApp()" title="画面をロック" class="hidden p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 transition shrink-0">
+        <button type="button" id="headerLockBtn" onclick="lockApp()" title="画面をロック" class="hidden p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 transition shrink-0">
           <i class="fa-solid fa-lock"></i>
         </button>
 
         <!-- 設定ボタン -->
-        <button id="headerSettingsBtn" onclick="openSettingsModal('general')" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-medium shadow-sm transition shrink-0">
+        <button type="button" id="headerSettingsBtn" onclick="openSettingsModal('general')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold shadow-xs transition shrink-0">
           <i class="fa-solid fa-gear"></i>
           <span>設定</span>
         </button>
@@ -215,129 +173,137 @@
     </div>
   </header>
 
+  <!-- ===================================================================== -->
   <!-- メインコンテンツ -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-4 py-3.5 sm:py-6 space-y-4 sm:space-y-5">
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-4 py-3 sm:py-5 space-y-3.5 sm:space-y-5 min-w-0">
 
     <!-- 子供切り替えタブ -->
-    <section aria-label="子供の選択" class="grid grid-cols-2 gap-2 sm:gap-3">
-      <button id="childTab0" onclick="selectChild(0)" class="relative flex items-center justify-center gap-2 py-3 px-2.5 sm:py-3.5 sm:px-4 rounded-2xl font-bold text-sm sm:text-lg transition-all shadow-sm border-2 min-w-0">
+    <section aria-label="子供の選択" class="grid grid-cols-2 gap-2 sm:gap-3 w-full min-w-0">
+      <button type="button" id="childTab0" onclick="selectChild(0)" class="relative flex items-center justify-center gap-2 py-2.5 px-2.5 sm:py-3.5 sm:px-4 rounded-2xl font-bold text-sm sm:text-lg transition-all shadow-xs border-2 min-w-0">
         <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm bg-white/80 shadow-inner shrink-0">
           <i class="fa-solid fa-child-reaching"></i>
         </span>
-        <span id="childNameTab0" class="truncate">子供1</span>
+        <span id="childNameTab0" class="truncate">おにいちゃん</span>
       </button>
 
-      <button id="childTab1" onclick="selectChild(1)" class="relative flex items-center justify-center gap-2 py-3 px-2.5 sm:py-3.5 sm:px-4 rounded-2xl font-bold text-sm sm:text-lg transition-all shadow-sm border-2 min-w-0">
+      <button type="button" id="childTab1" onclick="selectChild(1)" class="relative flex items-center justify-center gap-2 py-2.5 px-2.5 sm:py-3.5 sm:px-4 rounded-2xl font-bold text-sm sm:text-lg transition-all shadow-xs border-2 min-w-0">
         <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm bg-white/80 shadow-inner shrink-0">
           <i class="fa-solid fa-child-dress"></i>
         </span>
-        <span id="childNameTab1" class="truncate">子供2</span>
+        <span id="childNameTab1" class="truncate">いもうと</span>
       </button>
     </section>
 
-    <!-- 集計サマリーカード -->
-    <section id="summarySection" class="rounded-3xl p-3.5 sm:p-6 text-white shadow-md transition-colors duration-300">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 sm:mb-4">
+    <!-- 集計サマリーカード（モバイル縦画面はコンパクトな2x2グリッド） -->
+    <section id="summarySection" class="rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 text-white shadow-md transition-colors duration-300 w-full min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4 min-w-0">
         <div class="flex items-center gap-2 min-w-0">
-          <span id="summaryChildBadge" class="px-2.5 py-1 rounded-full bg-white/20 text-xs font-bold backdrop-blur-xs shrink-0">子供1</span>
+          <span id="summaryChildBadge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold backdrop-blur-xs shrink-0">おにいちゃん</span>
           <h2 id="summaryMonthTitle" class="font-bold text-sm sm:text-lg truncate">2026年12月の集計</h2>
         </div>
-        <button onclick="openPayoutModal()" class="flex items-center gap-1.5 bg-white text-slate-800 hover:bg-amber-50 active:scale-95 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm shadow transition shrink-0">
+        <button type="button" onclick="openPayoutModal()" class="flex items-center gap-1.5 bg-white text-slate-800 hover:bg-amber-50 active:scale-95 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl font-bold text-xs sm:text-sm shadow-xs transition shrink-0">
           <i class="fa-solid fa-hand-holding-dollar text-emerald-600"></i>
           <span>おこづかいを渡す</span>
         </button>
       </div>
 
-      <!-- 金額カードグリッド -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+      <!-- 2x2 金額カードグリッド -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 w-full min-w-0">
         <!-- 今月のお手伝い合計 -->
-        <div class="bg-white/15 backdrop-blur-xs rounded-2xl p-3 sm:p-3.5 border border-white/20 min-w-0">
-          <div class="text-[11px] sm:text-xs text-white/85 font-medium mb-1 flex items-center gap-1">
-            <i class="fa-solid fa-sparkles shrink-0"></i> <span class="truncate">今月のおてつだい</span>
+        <div class="bg-white/15 backdrop-blur-xs rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 border border-white/20 min-w-0">
+          <div class="text-[11px] sm:text-xs text-white/90 font-medium mb-0.5 flex items-center gap-1 min-w-0">
+            <i class="fa-solid fa-sparkles shrink-0"></i>
+            <span class="truncate">今月のおてつだい合計</span>
           </div>
-          <div class="text-xl sm:text-3xl font-extrabold tracking-tight truncate">
+          <div class="text-lg sm:text-3xl font-extrabold tracking-tight truncate">
             <span id="monthEarnedAmount">0</span><span class="text-xs sm:text-sm font-normal ml-0.5">円</span>
           </div>
-          <div id="monthTaskCount" class="text-[10px] sm:text-[11px] text-white/80 mt-1">合計 0 回</div>
+          <div id="monthTaskCount" class="text-[10px] sm:text-[11px] text-white/80 mt-0.5 truncate">合計 0 回</div>
         </div>
 
         <!-- 今月渡した金額 -->
-        <div class="bg-white/15 backdrop-blur-xs rounded-2xl p-3 sm:p-3.5 border border-white/20 min-w-0">
-          <div class="text-[11px] sm:text-xs text-white/85 font-medium mb-1 flex items-center gap-1">
-            <i class="fa-solid fa-circle-check shrink-0"></i> <span class="truncate">今月渡した金額</span>
+        <div class="bg-white/15 backdrop-blur-xs rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 border border-white/20 min-w-0">
+          <div class="text-[11px] sm:text-xs text-white/90 font-medium mb-0.5 flex items-center gap-1 min-w-0">
+            <i class="fa-solid fa-circle-check shrink-0"></i>
+            <span class="truncate">今月渡した金額</span>
           </div>
-          <div class="text-xl sm:text-3xl font-extrabold tracking-tight truncate">
+          <div class="text-lg sm:text-3xl font-extrabold tracking-tight truncate">
             <span id="monthPaidAmount">0</span><span class="text-xs sm:text-sm font-normal ml-0.5">円</span>
           </div>
-          <div id="monthPayoutCount" class="text-[10px] sm:text-[11px] text-white/80 mt-1">支給 0 回</div>
+          <div id="monthPayoutCount" class="text-[10px] sm:text-[11px] text-white/80 mt-0.5 truncate">支給 0 回</div>
         </div>
 
-        <!-- 今月の未払い差額 -->
-        <div class="bg-white/15 backdrop-blur-xs rounded-2xl p-3 sm:p-3.5 border border-white/20 min-w-0">
-          <div class="text-[11px] sm:text-xs text-white/85 font-medium mb-1 flex items-center gap-1">
-            <i class="fa-solid fa-scale-balanced shrink-0"></i> <span class="truncate">今月の残高</span>
+        <!-- 今月の残高 -->
+        <div class="bg-white/15 backdrop-blur-xs rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 border border-white/20 min-w-0">
+          <div class="text-[11px] sm:text-xs text-white/90 font-medium mb-0.5 flex items-center gap-1 min-w-0">
+            <i class="fa-solid fa-scale-balanced shrink-0"></i>
+            <span class="truncate">今月の残高</span>
           </div>
-          <div class="text-xl sm:text-3xl font-extrabold tracking-tight truncate">
+          <div class="text-lg sm:text-3xl font-extrabold tracking-tight truncate">
             <span id="monthBalanceAmount">0</span><span class="text-xs sm:text-sm font-normal ml-0.5">円</span>
           </div>
-          <div class="text-[10px] sm:text-[11px] text-white/80 mt-1 truncate">今月分 − 支給分</div>
+          <div class="text-[10px] sm:text-[11px] text-white/80 mt-0.5 truncate">今月分 − 支給分</div>
         </div>
 
-        <!-- 通算（累計）未払い残高 -->
-        <div class="bg-slate-900/30 backdrop-blur-xs rounded-2xl p-3 sm:p-3.5 border border-white/25 min-w-0">
-          <div class="text-[11px] sm:text-xs text-amber-200 font-bold mb-1 flex items-center gap-1">
-            <i class="fa-solid fa-piggy-bank shrink-0"></i> <span class="truncate">通算の未払い残高</span>
+        <!-- 通算の未払い残高 -->
+        <div class="bg-slate-900/30 backdrop-blur-xs rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 border border-white/25 min-w-0">
+          <div class="text-[11px] sm:text-xs text-amber-200 font-bold mb-0.5 flex items-center gap-1 min-w-0">
+            <i class="fa-solid fa-piggy-bank shrink-0"></i>
+            <span class="truncate">通算の未払い残高</span>
           </div>
-          <div class="text-xl sm:text-3xl font-extrabold text-amber-200 tracking-tight truncate">
+          <div class="text-lg sm:text-3xl font-extrabold text-amber-200 tracking-tight truncate">
             <span id="totalUnpaidBalance">0</span><span class="text-xs sm:text-sm font-normal ml-0.5">円</span>
           </div>
-          <div id="totalStatsSub" class="text-[10px] sm:text-[11px] text-white/80 mt-1 truncate">累計 0円 / 支給済 0円</div>
+          <div id="totalStatsSub" class="text-[10px] sm:text-[11px] text-white/80 mt-0.5 truncate">累計 0円 / 支給済 0円</div>
         </div>
       </div>
     </section>
 
-    <!-- ビュー切り替えタブ（カレンダー / 渡した履歴） -->
-    <div class="flex items-center justify-between bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs">
-      <div class="grid grid-cols-2 sm:flex gap-1.5 w-full sm:w-auto">
-        <button id="viewTabCalendar" onclick="switchView('calendar')" class="flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap">
-          <i class="fa-regular fa-calendar-days"></i>
-          <span>お手伝いカレンダー</span>
+    <!-- ビュー切り替えタブ（カレンダー / 渡した履歴一覧） -->
+    <div class="flex items-center justify-between bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs w-full min-w-0">
+      <div class="grid grid-cols-2 sm:flex gap-1.5 w-full sm:w-auto min-w-0">
+        <button type="button" id="viewTabCalendar" onclick="switchView('calendar')" class="flex items-center justify-center gap-1.5 px-2.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition truncate">
+          <i class="fa-regular fa-calendar-days shrink-0"></i>
+          <span class="truncate">お手伝いカレンダー</span>
         </button>
-        <button id="viewTabHistory" onclick="switchView('history')" class="flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap">
-          <i class="fa-solid fa-clock-rotate-left"></i>
-          <span>渡した履歴一覧</span>
+        <button type="button" id="viewTabHistory" onclick="switchView('history')" class="flex items-center justify-center gap-1.5 px-2.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition truncate">
+          <i class="fa-solid fa-clock-rotate-left shrink-0"></i>
+          <span class="truncate">渡した履歴一覧</span>
         </button>
       </div>
-      <div class="hidden md:flex items-center gap-2 pr-3 text-xs text-slate-500">
+      <div class="hidden md:flex items-center gap-2 pr-3 text-xs text-slate-500 shrink-0">
         <i class="fa-solid fa-circle-info text-amber-500"></i>
         <span>日付をタップしてお手伝いを記録できます</span>
       </div>
     </div>
 
+    <!-- =================================================================== -->
     <!-- カレンダービュー -->
-    <section id="calendarView" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+    <!-- =================================================================== -->
+    <section id="calendarView" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden w-full min-w-0">
       <!-- カレンダーナビゲーション -->
-      <div class="p-3 sm:px-6 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/60">
-        <button onclick="changeMonth(-1)" class="px-3 py-2 sm:px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 text-slate-700 font-medium text-xs sm:text-sm shadow-2xs transition flex items-center gap-1 shrink-0">
+      <div class="p-2.5 sm:px-6 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/60 min-w-0">
+        <button type="button" onclick="changeMonth(-1)" class="px-3 py-2 sm:px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 text-slate-700 font-medium text-xs sm:text-sm shadow-2xs transition flex items-center gap-1 shrink-0">
           <i class="fa-solid fa-chevron-left"></i>
           <span class="hidden sm:inline">前月</span>
         </button>
 
-        <div class="flex items-center gap-2 min-w-0">
-          <h3 id="calendarMonthLabel" class="text-base sm:text-xl font-extrabold text-slate-800 whitespace-nowrap">2026年 12月</h3>
-          <button onclick="goToToday()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <h3 id="calendarMonthLabel" class="text-sm sm:text-xl font-extrabold text-slate-800 whitespace-nowrap">2026年 12月</h3>
+          <button type="button" onclick="goToToday()" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px] sm:text-xs font-bold transition shrink-0">
             今月
           </button>
         </div>
 
-        <button onclick="changeMonth(1)" class="px-3 py-2 sm:px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 text-slate-700 font-medium text-xs sm:text-sm shadow-2xs transition flex items-center gap-1 shrink-0">
+        <button type="button" onclick="changeMonth(1)" class="px-3 py-2 sm:px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 text-slate-700 font-medium text-xs sm:text-sm shadow-2xs transition flex items-center gap-1 shrink-0">
           <span class="hidden sm:inline">翌月</span>
           <i class="fa-solid fa-chevron-right"></i>
         </button>
       </div>
 
-      <!-- 曜日ヘッダー -->
-      <div class="grid grid-cols-7 border-b border-slate-100 bg-slate-50/40 text-center text-xs font-bold py-2.5">
+      <!-- 曜日ヘッダー（7列均等） -->
+      <div class="calendar-7col border-b border-slate-100 bg-slate-50/40 text-center text-[11px] sm:text-xs font-bold py-2">
         <div class="text-rose-500">日</div>
         <div class="text-slate-600">月</div>
         <div class="text-slate-600">火</div>
@@ -347,28 +313,30 @@
         <div class="text-sky-600">土</div>
       </div>
 
-      <!-- カレンダーグリッド -->
-      <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-100">
+      <!-- カレンダーグリッド（7列均等） -->
+      <div id="calendarGrid" class="calendar-7col divide-x divide-y divide-slate-100">
         <!-- JSで動的に生成 -->
       </div>
     </section>
 
+    <!-- =================================================================== -->
     <!-- 渡した履歴ビュー -->
-    <section id="historyView" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-6 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-        <div>
-          <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-wallet text-emerald-500"></i>
-            <span id="historyChildTitle">子供1</span>のおこづかい支給履歴
+    <!-- =================================================================== -->
+    <section id="historyView" class="hidden bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm p-3.5 sm:p-6 space-y-4 w-full min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 pb-3.5 min-w-0">
+        <div class="min-w-0">
+          <h3 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2 min-w-0">
+            <i class="fa-solid fa-wallet text-emerald-500 shrink-0"></i>
+            <span class="truncate"><span id="historyChildTitle">おにいちゃん</span>のおこづかい支給履歴</span>
           </h3>
           <p class="text-xs text-slate-500 mt-0.5">これまでに渡したおこづかいの記録です</p>
         </div>
-        <div class="flex items-center gap-2">
-          <select id="historyFilterSelect" onchange="renderPayoutHistory()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <select id="historyFilterSelect" onchange="renderPayoutHistory()" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
             <option value="all">すべての期間</option>
             <option value="month">表示中の月のみ</option>
           </select>
-          <button onclick="openPayoutModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition flex items-center gap-1.5">
+          <button type="button" onclick="openPayoutModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition flex items-center gap-1.5 shrink-0">
             <i class="fa-solid fa-plus"></i>
             <span>記録を追加</span>
           </button>
@@ -376,7 +344,7 @@
       </div>
 
       <!-- 履歴リストコンテナ -->
-      <div id="payoutHistoryList" class="space-y-2.5">
+      <div id="payoutHistoryList" class="space-y-2.5 min-w-0">
         <!-- JSで動的に生成 -->
       </div>
     </section>
@@ -384,58 +352,58 @@
   </main>
 
   <!-- フッター -->
-  <footer class="max-w-5xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-400">
+  <footer class="max-w-5xl w-full mx-auto px-4 py-5 text-center text-[11px] sm:text-xs text-slate-400">
     おてつだい＆おこづかい帳 — データは端末内およびGoogle Driveに保存できます
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- モーダル1: 日別お手伝い登録・編集モーダル -->
+  <!-- モーダル1: 日別お手伝い登録・編集ボトムシートモーダル -->
   <!-- ===================================================================== -->
-  <div id="dayModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden animate-modal flex flex-col max-h-[90vh] min-w-0">
+  <div id="dayModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden p-0 items-end justify-center sm:p-4 sm:items-center">
+    <div class="bg-white w-full max-w-none max-h-[90dvh] rounded-t-3xl sm:w-full sm:max-w-lg sm:rounded-3xl shadow-2xl overflow-hidden animate-modal flex flex-col min-w-0">
       <!-- モーダルヘッダー -->
-      <div id="dayModalHeader" class="px-5 py-4 text-white flex items-center justify-between gap-2 min-w-0">
-        <div class="min-w-0">
-          <div id="dayModalChildName" class="text-xs font-bold opacity-90 truncate">子供1</div>
-          <h3 id="dayModalDateTitle" class="text-lg sm:text-xl font-extrabold truncate">2026年12月6日 (日)</h3>
+      <div id="dayModalHeader" class="px-4 sm:px-5 py-3.5 text-white flex items-center justify-between gap-2 shrink-0 min-w-0">
+        <div class="min-w-0 flex-1">
+          <div id="dayModalChildName" class="text-xs font-bold opacity-90 truncate">おにいちゃん</div>
+          <h3 id="dayModalDateTitle" class="text-base sm:text-xl font-extrabold truncate">2026年12月6日 (日)</h3>
         </div>
-        <button type="button" onclick="closeDayModal()" aria-label="閉じる" class="modal-close-btn w-9 h-9 shrink-0 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-lg leading-none transition">
+        <button type="button" onclick="closeDayModal()" aria-label="閉じる" class="modal-close-btn rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition">
           <i class="fa-solid fa-xmark text-base leading-none"></i>
         </button>
       </div>
 
-      <!-- モーダルボディ -->
-      <div class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
+      <!-- モーダルボディ（内部スクロール可能） -->
+      <div class="p-4 sm:p-5 overflow-y-auto min-h-0 flex-1 space-y-4 min-w-0">
         <!-- お手伝い追加ボタン一覧 -->
-        <div>
-          <div class="flex items-center justify-between mb-2.5">
-            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">タップしてお手伝いを追加</span>
-            <button onclick="closeDayModal(); openSettingsModal('chores');" class="text-xs text-amber-600 hover:underline font-medium">
+        <div class="min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-slate-500">タップしてお手伝いを追加</span>
+            <button type="button" onclick="closeDayModal(); openSettingsModal('chores');" class="text-xs text-amber-600 hover:underline font-bold shrink-0">
               <i class="fa-solid fa-pen-to-square"></i> メニュー編集
             </button>
           </div>
-          <div id="choreButtonsGrid" class="grid grid-cols-2 gap-2.5">
+          <div id="choreButtonsGrid" class="grid grid-cols-2 gap-2 min-w-0">
             <!-- JSで動的にお手伝いメニューボタンを生成 -->
           </div>
         </div>
 
         <!-- この日の記録済みリスト -->
-        <div class="border-t border-slate-100 pt-4">
-          <div class="flex items-center justify-between mb-2.5">
-            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">この日にやったお手伝い</span>
-            <span class="text-sm font-extrabold text-slate-800">
+        <div class="border-t border-slate-100 pt-3.5 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-slate-500">この日にやったお手伝い</span>
+            <span class="text-xs sm:text-sm font-extrabold text-slate-800 shrink-0">
               合計: <span id="dayModalTotalAmount" class="text-amber-600 text-base">0</span> 円
             </span>
           </div>
-          <div id="dayRecordedList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+          <div id="dayRecordedList" class="space-y-2 min-w-0">
             <!-- JSで動的に記録済みアイテムを生成 -->
           </div>
         </div>
       </div>
 
       <!-- モーダルフッター -->
-      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end">
-        <button onclick="closeDayModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">
+      <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
+        <button type="button" onclick="closeDayModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">
           完了
         </button>
       </div>
@@ -445,47 +413,47 @@
   <!-- ===================================================================== -->
   <!-- モーダル2: おこづかいを渡す（支給登録・編集）モーダル -->
   <!-- ===================================================================== -->
-  <div id="payoutModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-modal min-w-0">
-      <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between gap-2 min-w-0">
+  <div id="payoutModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden p-0 items-end justify-center sm:p-4 sm:items-center">
+    <div class="bg-white w-full max-w-none max-h-[90dvh] rounded-t-3xl sm:w-full sm:max-w-md sm:rounded-3xl shadow-2xl overflow-hidden animate-modal flex flex-col min-w-0">
+      <div class="px-4 sm:px-5 py-3.5 bg-emerald-600 text-white flex items-center justify-between gap-2 shrink-0 min-w-0">
         <div class="flex items-center gap-2 min-w-0">
           <i class="fa-solid fa-hand-holding-dollar text-lg shrink-0"></i>
-          <h3 id="payoutModalTitle" class="text-lg font-bold truncate">おこづかいを渡す</h3>
+          <h3 id="payoutModalTitle" class="text-base sm:text-lg font-bold truncate">おこづかいを渡す</h3>
         </div>
-        <button type="button" onclick="closePayoutModal()" aria-label="閉じる" class="modal-close-btn w-9 h-9 shrink-0 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white text-lg leading-none transition">
+        <button type="button" onclick="closePayoutModal()" aria-label="閉じる" class="modal-close-btn rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition">
           <i class="fa-solid fa-xmark text-base leading-none"></i>
         </button>
       </div>
 
-      <form id="payoutForm" onsubmit="savePayout(event)" class="p-5 space-y-4">
+      <form id="payoutForm" onsubmit="savePayout(event)" class="p-4 sm:p-5 overflow-y-auto min-h-0 flex-1 space-y-3.5 min-w-0">
         <input type="hidden" id="payoutEditId" value="" />
         
-        <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3 flex items-center justify-between">
+        <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3 flex items-center justify-between gap-2">
           <span class="text-xs font-bold text-emerald-800">対象のお子さま</span>
-          <span id="payoutTargetChildName" class="text-sm font-extrabold text-emerald-700">子供1</span>
+          <span id="payoutTargetChildName" class="text-sm font-extrabold text-emerald-700 truncate">おにいちゃん</span>
         </div>
 
         <div>
           <label for="payoutDate" class="block text-xs font-bold text-slate-600 mb-1">渡した日</label>
-          <input type="date" id="payoutDate" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="date" id="payoutDate" required class="w-full min-w-0 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-1">
+          <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
             <label for="payoutAmount" class="block text-xs font-bold text-slate-600">渡した金額（円）</label>
             <button type="button" onclick="fillUnpaidAmount()" class="text-xs text-emerald-600 hover:underline font-bold">
               未払い残高を入力 (<span id="payoutUnpaidHint">0</span>円)
             </button>
           </div>
           <div class="relative">
-            <input type="number" id="payoutAmount" min="1" step="1" required placeholder="例: 300" class="w-full rounded-xl border border-slate-300 pl-3.5 pr-10 py-2.5 text-base font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="number" id="payoutAmount" min="1" step="1" required placeholder="例: 300" class="w-full min-w-0 rounded-xl border border-slate-300 pl-3.5 pr-10 py-2.5 text-base font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">円</span>
           </div>
         </div>
 
         <div>
           <label for="payoutMemo" class="block text-xs font-bold text-slate-600 mb-1">メモ（任意）</label>
-          <input type="text" id="payoutMemo" placeholder="例: 12月分のおこづかい" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="text" id="payoutMemo" placeholder="例: 12月分のおこづかい" class="w-full min-w-0 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
         <div class="pt-2 flex gap-2.5">
@@ -501,56 +469,56 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- モーダル3: 設定モーダル（子供の名前・お手伝いメニュー・Google Drive・PIN） -->
+  <!-- モーダル3: 設定モーダル（フル幅ボトムシート & 内部スクロール） -->
   <!-- ===================================================================== -->
-  <div id="settingsModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden p-3 items-center justify-center sm:p-4">
-    <div class="bg-white w-[94vw] max-w-xl h-[88dvh] max-h-[48rem] rounded-2xl shadow-2xl overflow-hidden animate-modal flex flex-col min-w-0 sm:h-auto sm:max-h-[90vh]">
+  <div id="settingsModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden p-0 items-end justify-center sm:p-4 sm:items-center">
+    <div class="bg-white w-full max-w-none max-h-[90dvh] rounded-t-3xl sm:w-full sm:max-w-xl sm:rounded-3xl shadow-2xl overflow-hidden animate-modal flex flex-col min-w-0">
       <!-- ヘッダー -->
       <div class="px-4 sm:px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between gap-2 shrink-0 min-w-0">
         <div class="flex items-center gap-2 min-w-0">
           <i class="fa-solid fa-gear text-amber-400 shrink-0"></i>
           <h3 class="text-base sm:text-lg font-bold truncate">アプリ設定</h3>
         </div>
-        <button type="button" onclick="closeSettingsModal()" aria-label="閉じる" class="modal-close-btn w-9 h-9 shrink-0 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-lg leading-none transition">
+        <button type="button" onclick="closeSettingsModal()" aria-label="閉じる" class="modal-close-btn rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
           <i class="fa-solid fa-xmark text-base leading-none"></i>
         </button>
       </div>
 
       <!-- 設定タブナビゲーション（均等3列） -->
       <div class="grid grid-cols-3 w-full border-b border-slate-200 bg-slate-50 px-2 pt-2 gap-1 shrink-0 min-w-0">
-        <button type="button" onclick="switchSettingsTab('general')" id="stab-general" class="settings-tab min-w-0 w-full px-1.5 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center transition">
+        <button type="button" onclick="switchSettingsTab('general')" id="stab-general" class="settings-tab min-w-0 w-full px-1 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center transition">
           <i class="fa-solid fa-children shrink-0"></i>
-          <span class="truncate">子供・ロック</span>
+          <span class="truncate max-w-full">子供・ロック</span>
         </button>
-        <button type="button" onclick="switchSettingsTab('chores')" id="stab-chores" class="settings-tab min-w-0 w-full px-1.5 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center transition">
+        <button type="button" onclick="switchSettingsTab('chores')" id="stab-chores" class="settings-tab min-w-0 w-full px-1 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center transition">
           <i class="fa-solid fa-broom shrink-0"></i>
-          <span class="truncate">お手伝いメニュー</span>
+          <span class="truncate max-w-full">お手伝いメニュー</span>
         </button>
-        <button type="button" onclick="switchSettingsTab('sync')" id="stab-sync" class="settings-tab min-w-0 w-full px-1.5 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center transition">
+        <button type="button" onclick="switchSettingsTab('sync')" id="stab-sync" class="settings-tab min-w-0 w-full px-1 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center transition">
           <i class="fa-brands fa-google-drive shrink-0"></i>
-          <span class="truncate">Drive・保存</span>
+          <span class="truncate max-w-full">Drive・保存</span>
         </button>
       </div>
 
-      <!-- 設定コンテンツエリア -->
-      <div class="p-4 sm:p-5 overflow-y-auto overscroll-contain flex-1 min-h-0 space-y-6 min-w-0">
+      <!-- 設定コンテンツエリア（縦スクロール保証） -->
+      <div class="p-4 sm:p-5 overflow-y-auto min-h-0 flex-1 space-y-5 min-w-0">
 
         <!-- タブ1: 子供の名前・テーマ・PINロック -->
-        <div id="scontent-general" class="space-y-6 min-w-0">
+        <div id="scontent-general" class="space-y-5 min-w-0">
           <!-- 子供の名前設定 -->
           <div class="space-y-3 min-w-0">
-            <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+            <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2 min-w-0">
               <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-user-pen"></i></span>
-              <span class="min-w-0 truncate">お子さまの名前・テーマカラー</span>
+              <span class="truncate">お子さまの名前・テーマカラー</span>
             </h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 min-w-0">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
               <!-- 子供1 -->
-              <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2.5 min-w-0">
+              <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2 min-w-0">
                 <label class="block text-xs font-bold text-slate-500">1人目のお名前</label>
-                <input type="text" id="settingChildName0" maxlength="12" placeholder="例: たろう" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
-                <div class="flex flex-wrap items-center gap-2 pt-1 min-w-0">
+                <input type="text" id="settingChildName0" maxlength="12" placeholder="例: おにいちゃん" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                <div class="flex items-center gap-2 pt-0.5 min-w-0">
                   <span class="text-xs text-slate-500 shrink-0">カラー:</span>
-                  <select id="settingChildColor0" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium">
+                  <select id="settingChildColor0" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium">
                     <option value="orange">オレンジ（元気）</option>
                     <option value="sky">スカイブルー（さわやか）</option>
                     <option value="emerald">エメラルド（やさしい）</option>
@@ -561,12 +529,12 @@
               </div>
 
               <!-- 子供2 -->
-              <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2.5 min-w-0">
+              <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2 min-w-0">
                 <label class="block text-xs font-bold text-slate-500">2人目のお名前</label>
-                <input type="text" id="settingChildName1" maxlength="12" placeholder="例: はなこ" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
-                <div class="flex flex-wrap items-center gap-2 pt-1 min-w-0">
+                <input type="text" id="settingChildName1" maxlength="12" placeholder="例: いもうと" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                <div class="flex items-center gap-2 pt-0.5 min-w-0">
                   <span class="text-xs text-slate-500 shrink-0">カラー:</span>
-                  <select id="settingChildColor1" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium">
+                  <select id="settingChildColor1" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium">
                     <option value="sky">スカイブルー（さわやか）</option>
                     <option value="orange">オレンジ（元気）</option>
                     <option value="emerald">エメラルド（やさしい）</option>
@@ -588,8 +556,8 @@
           <!-- 保護者PINロック設定 -->
           <div class="space-y-3 min-w-0">
             <div class="flex items-center justify-between gap-3 min-w-0">
-              <div class="min-w-0">
-                <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+              <div class="min-w-0 flex-1">
+                <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2 min-w-0">
                   <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-shield-halved"></i></span>
                   <span class="truncate">保護者用4桁PINロック</span>
                 </h4>
@@ -650,7 +618,7 @@
               </div>
             </div>
             <div class="flex flex-wrap justify-end gap-2">
-              <button type="button" id="cancelChoreEditBtn" onclick="resetChoreForm()" class="hidden px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-600">
+              <button type="button" id="cancelChoreEditBtn" onclick="resetChoreForm()" class="hidden px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-600">
                 キャンセル
               </button>
               <button type="submit" id="submitChoreBtn" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition">
@@ -660,23 +628,23 @@
           </form>
 
           <!-- 登録済みメニュー一覧 -->
-          <div id="settingsChoreList" class="space-y-2 max-h-60 overflow-y-auto pr-1 min-w-0">
+          <div id="settingsChoreList" class="space-y-2 min-w-0">
             <!-- JSで動的生成 -->
           </div>
         </div>
 
         <!-- タブ3: Google Drive連携 & JSONバックアップ -->
-        <div id="scontent-sync" class="hidden space-y-5 min-w-0">
+        <div id="scontent-sync" class="hidden space-y-4 min-w-0">
           <!-- Google Drive 同期セクション -->
-          <div class="p-4 rounded-2xl border border-sky-200 bg-sky-50/50 space-y-3.5 min-w-0">
+          <div class="p-3.5 sm:p-4 rounded-2xl border border-sky-200 bg-sky-50/50 space-y-3 min-w-0">
             <div class="flex items-start justify-between gap-2 min-w-0">
-              <div class="flex items-center gap-2.5 min-w-0">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
                 <div class="w-9 h-9 rounded-xl bg-white shadow-xs flex items-center justify-center text-sky-600 text-lg shrink-0">
                   <i class="fa-brands fa-google-drive"></i>
                 </div>
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <h4 class="font-bold text-sm text-slate-800 truncate">Google Drive 複数端末同期</h4>
-                  <p class="text-xs text-slate-500">GoogleアカウントのDrive専用領域にデータを保存・共有します</p>
+                  <p class="text-xs text-slate-500">Google Drive専用領域にデータを保存・共有します</p>
                 </div>
               </div>
               <span id="gdriveConnectionBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600 shrink-0">未接続</span>
@@ -726,16 +694,16 @@
           </div>
 
           <!-- 手動JSONエクスポート / インポート -->
-          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3 min-w-0">
+          <div class="p-3.5 sm:p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3 min-w-0">
             <div class="min-w-0">
               <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
                 <i class="fa-solid fa-file-export text-slate-600 shrink-0"></i>
                 <span class="truncate">ファイルでのバックアップ・復元（JSON）</span>
               </h4>
-              <p class="text-xs text-slate-500 mt-0.5">LINEやAirDropなどで別端末にファイルを送ってデータを移行・共有することもできます</p>
+              <p class="text-xs text-slate-500 mt-0.5">別端末にJSONファイルを送ってデータを移行・共有することもできます</p>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2.5 min-w-0">
+            <div class="flex flex-col sm:flex-row gap-2 min-w-0">
               <button type="button" onclick="exportJsonData()" class="w-full sm:w-auto flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-download text-amber-600"></i>
                 <span>JSONファイルを書き出し</span>
@@ -754,7 +722,7 @@
 
       <!-- フッター -->
       <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
-        <button type="button" onclick="closeSettingsModal()" class="w-full sm:w-auto px-6 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold transition">
+        <button type="button" onclick="closeSettingsModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold transition">
           閉じる
         </button>
       </div>
@@ -774,10 +742,10 @@
       </div>
       <p id="confirmModalMessage" class="text-sm text-slate-600 leading-relaxed">本当に実行しますか？</p>
       <div class="flex gap-2.5 pt-2">
-        <button id="confirmCancelBtn" class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-bold transition">
+        <button type="button" id="confirmCancelBtn" class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-bold transition">
           キャンセル
         </button>
-        <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow transition">
+        <button type="button" id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow transition">
           削除する
         </button>
       </div>
@@ -839,14 +807,14 @@
       }
     };
 
-    // 初期状態生成関数
+    // 初期状態生成関数（デフォルト名: おにいちゃん / いもうと）
     function createDefaultState() {
       return {
         version: 1,
         updatedAt: new Date().toISOString(),
         children: [
-          { id: 'child_0', name: '子供1', color: 'orange' },
-          { id: 'child_1', name: '子供2', color: 'sky' }
+          { id: 'child_0', name: 'おにいちゃん', color: 'orange' },
+          { id: 'child_1', name: 'いもうと', color: 'sky' }
         ],
         chores: [
           { id: 'chore_1', name: '箸並べ', price: 20, icon: '🥢' },
@@ -854,9 +822,7 @@
           { id: 'chore_3', name: 'そうじ', price: 40, icon: '🧹' },
           { id: 'chore_4', name: '風呂掃除', price: 40, icon: '🛁' }
         ],
-        // records: [{ id, childIndex, date: 'YYYY-MM-DD', choreId, choreName, price, icon }]
         records: [],
-        // payouts: [{ id, childIndex, date: 'YYYY-MM-DD', amount, memo }]
         payouts: [],
         security: {
           pinEnabled: false,
@@ -873,10 +839,10 @@
     // アプリケーション状態
     let appState = loadState();
     let currentChildIndex = 0;
-    let currentView = 'calendar'; // 'calendar' | 'history'
+    let currentView = 'calendar';
     let currentYear = new Date().getFullYear();
-    let currentMonth = new Date().getMonth(); // 0-11
-    let selectedDateStr = null; // 'YYYY-MM-DD'
+    let currentMonth = new Date().getMonth();
+    let selectedDateStr = null;
     let pinInputBuffer = '';
 
     // Google Drive API 関連変数
@@ -890,7 +856,6 @@
     // 初期化処理
     // -------------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
-      // PINロックが有効なら起動時にロック画面を表示
       if (appState.security && appState.security.pinEnabled) {
         lockApp();
       }
@@ -907,7 +872,6 @@
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
         const def = createDefaultState();
-        // 欠損プロパティを補完
         return {
           ...def,
           ...parsed,
@@ -932,7 +896,6 @@
         showToast('端末へのデータ保存に失敗しました', 'error');
       }
 
-      // Google Drive 自動同期が有効かつサインイン済みならバックグラウンド保存
       if (!skipAutoSync && appState.gdrive.autoSync && gdriveAccessToken) {
         syncToGoogleDrive(false);
       }
@@ -967,7 +930,6 @@
       return Number(num || 0).toLocaleString('ja-JP');
     }
 
-    // トースト通知表示
     function showToast(message, type = 'success') {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
@@ -1005,7 +967,6 @@
         .replace(/'/g, '&#039;');
     }
 
-    // カスタム確認モーダル（confirm()代替）
     function showConfirmDialog(title, message, okText = '削除する', okColorClass = 'bg-rose-600 hover:bg-rose-700') {
       return new Promise((resolve) => {
         const modal = document.getElementById('confirmModal');
@@ -1048,7 +1009,6 @@
       updateSyncStatusHeaderUI();
     }
 
-    // 子供タブの描画
     function renderChildTabs() {
       [0, 1].forEach((idx) => {
         const child = appState.children[idx];
@@ -1058,34 +1018,31 @@
         nameSpan.textContent = child.name;
 
         if (idx === currentChildIndex) {
-          tabBtn.className = `relative flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl font-bold text-base sm:text-lg transition-all shadow-md border-2 ${theme.tabActive}`;
+          tabBtn.className = `relative flex items-center justify-center gap-2 py-2.5 px-2.5 sm:py-3.5 sm:px-4 rounded-2xl font-bold text-sm sm:text-lg transition-all shadow-md border-2 min-w-0 ${theme.tabActive}`;
         } else {
-          tabBtn.className = `relative flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl font-bold text-base sm:text-lg transition-all shadow-xs border-2 ${theme.tabInactive}`;
+          tabBtn.className = `relative flex items-center justify-center gap-2 py-2.5 px-2.5 sm:py-3.5 sm:px-4 rounded-2xl font-bold text-sm sm:text-lg transition-all shadow-xs border-2 min-w-0 ${theme.tabInactive}`;
         }
       });
     }
 
-    // 集計サマリーカードの描画
     function renderSummary() {
       const child = appState.children[currentChildIndex];
       const theme = COLOR_THEMES[child.color] || COLOR_THEMES.orange;
 
       const summarySection = document.getElementById('summarySection');
-      summarySection.className = `rounded-3xl p-4 sm:p-6 text-white shadow-md transition-colors duration-300 ${theme.summaryBg}`;
+      summarySection.className = `rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 text-white shadow-md transition-colors duration-300 w-full min-w-0 ${theme.summaryBg}`;
 
       document.getElementById('summaryChildBadge').textContent = child.name;
       document.getElementById('summaryMonthTitle').textContent = `${currentYear}年${currentMonth + 1}月の集計`;
 
       const monthPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
 
-      // 選択中の子供のお手伝い記録
       const childRecords = appState.records.filter((r) => r.childIndex === currentChildIndex);
       const monthRecords = childRecords.filter((r) => r.date.startsWith(monthPrefix));
 
       const monthEarned = monthRecords.reduce((sum, r) => sum + Number(r.price), 0);
       const totalEarned = childRecords.reduce((sum, r) => sum + Number(r.price), 0);
 
-      // 選択中の子供の支給記録
       const childPayouts = appState.payouts.filter((p) => p.childIndex === currentChildIndex);
       const monthPayouts = childPayouts.filter((p) => p.date.startsWith(monthPrefix));
 
@@ -1103,10 +1060,9 @@
 
       document.getElementById('monthBalanceAmount').textContent = formatNumber(monthBalance);
       document.getElementById('totalUnpaidBalance').textContent = formatNumber(totalUnpaid);
-      document.getElementById('totalStatsSub').textContent = `累計稼ぎ ${formatNumber(totalEarned)}円 / 支給済 ${formatNumber(totalPaid)}円`;
+      document.getElementById('totalStatsSub').textContent = `累計 ${formatNumber(totalEarned)}円 / 支給済 ${formatNumber(totalPaid)}円`;
     }
 
-    // ビュー切り替えタブのスタイル更新
     function renderViewTabs() {
       const calBtn = document.getElementById('viewTabCalendar');
       const hisBtn = document.getElementById('viewTabHistory');
@@ -1114,13 +1070,13 @@
       const hisSec = document.getElementById('historyView');
 
       if (currentView === 'calendar') {
-        calBtn.className = 'flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-white shadow-xs transition whitespace-nowrap';
-        hisBtn.className = 'flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap';
+        calBtn.className = 'flex items-center justify-center gap-1.5 px-2.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-white shadow-xs transition truncate';
+        hisBtn.className = 'flex items-center justify-center gap-1.5 px-2.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition truncate';
         calSec.classList.remove('hidden');
         hisSec.classList.add('hidden');
       } else {
-        hisBtn.className = 'flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-white shadow-xs transition whitespace-nowrap';
-        calBtn.className = 'flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap';
+        hisBtn.className = 'flex items-center justify-center gap-1.5 px-2.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-white shadow-xs transition truncate';
+        calBtn.className = 'flex items-center justify-center gap-1.5 px-2.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition truncate';
         hisSec.classList.remove('hidden');
         calSec.classList.add('hidden');
       }
@@ -1173,7 +1129,6 @@
       const child = appState.children[currentChildIndex];
       const theme = COLOR_THEMES[child.color] || COLOR_THEMES.orange;
 
-      // 当月の記録を日付ごとにグループ化
       const monthPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
       const monthRecords = appState.records.filter(
         (r) => r.childIndex === currentChildIndex && r.date.startsWith(monthPrefix)
@@ -1184,7 +1139,6 @@
         recordsByDate[r.date].push(r);
       });
 
-      // 当月の支給日をマップ化（カレンダー上にバッジ表示するため）
       const monthPayouts = appState.payouts.filter(
         (p) => p.childIndex === currentChildIndex && p.date.startsWith(monthPrefix)
       );
@@ -1196,7 +1150,7 @@
       // 月初めの空白セル
       for (let i = 0; i < firstDayOfWeek; i++) {
         const emptyCell = document.createElement('div');
-        emptyCell.className = 'min-h-[76px] sm:min-h-[96px] bg-slate-50/50';
+        emptyCell.className = 'min-h-[68px] sm:min-h-[96px] bg-slate-50/50 min-w-0';
         grid.appendChild(emptyCell);
       }
 
@@ -1217,20 +1171,20 @@
         if (dayOfWeek === 0) dateNumColor = 'text-rose-500';
         if (dayOfWeek === 6) dateNumColor = 'text-sky-600';
 
-        cell.className = `min-h-[72px] sm:min-h-[100px] p-1 sm:p-2 flex flex-col justify-between text-left transition hover:bg-amber-50/70 active:bg-amber-100/70 focus:outline-none relative group min-w-0 overflow-hidden ${
+        cell.className = `min-h-[68px] sm:min-h-[98px] p-1 sm:p-2 flex flex-col justify-between text-left transition hover:bg-amber-50/70 active:bg-amber-100/70 focus:outline-none relative group min-w-0 overflow-hidden ${
           isToday ? 'bg-amber-50/60 ring-2 ring-inset ring-amber-400' : 'bg-white'
         }`;
 
         // 上段: 日付数字 & 支給バッジ
-        let topHtml = `<div class="w-full flex items-center justify-between gap-0.5">
-          <span class="text-xs sm:text-sm font-bold shrink-0 ${
+        let topHtml = `<div class="w-full flex items-center justify-between gap-0.5 min-w-0">
+          <span class="text-[11px] sm:text-sm font-bold shrink-0 ${
             isToday
-              ? 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-[11px] sm:text-sm'
+              ? 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] sm:text-sm'
               : dateNumColor
           }">${day}</span>`;
 
         if (dayPaid > 0) {
-          topHtml += `<span title="おこづかい支給: ${formatNumber(dayPaid)}円" class="px-1 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[9px] sm:text-[10px] font-extrabold leading-none truncate">
+          topHtml += `<span title="おこづかい支給: ${formatNumber(dayPaid)}円" class="px-1 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[8px] sm:text-[10px] font-extrabold leading-none truncate">
             済${formatNumber(dayPaid)}
           </span>`;
         }
@@ -1246,11 +1200,11 @@
           const extraCount = dayRecords.length > 2 ? `+${dayRecords.length - 2}` : '';
 
           bottomHtml = `
-            <div class="w-full mt-1 space-y-0.5 sm:space-y-1 min-w-0">
-              <div class="text-[11px] sm:text-sm leading-none tracking-tighter truncate">
-                ${iconsPreview}<span class="text-[9px] sm:text-[10px] text-slate-400 font-bold ml-0.5">${extraCount}</span>
+            <div class="w-full mt-0.5 space-y-0.5 min-w-0">
+              <div class="text-[10px] sm:text-sm leading-none tracking-tighter truncate">
+                ${iconsPreview}<span class="text-[8px] sm:text-[10px] text-slate-400 font-bold ml-0.5">${extraCount}</span>
               </div>
-              <div class="w-full px-1 py-0.5 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-extrabold text-center truncate ${theme.badgeBg}">
+              <div class="w-full px-0.5 sm:px-1 py-0.5 rounded text-[9px] sm:text-xs font-extrabold text-center truncate ${theme.badgeBg}">
                 +${formatNumber(dayTotal)}円
               </div>
             </div>
@@ -1258,7 +1212,7 @@
         } else {
           bottomHtml = `
             <div class="w-full flex justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-              <span class="text-[10px] text-slate-400 font-medium">+ 追加</span>
+              <span class="text-[9px] sm:text-[10px] text-slate-400 font-medium">+ 追加</span>
             </div>
           `;
         }
@@ -1267,13 +1221,13 @@
         grid.appendChild(cell);
       }
 
-      // 月末の空白セル（行を揃える）
+      // 月末の空白セル
       const totalCells = firstDayOfWeek + daysInMonth;
       const remainder = totalCells % 7;
       if (remainder !== 0) {
         for (let i = 0; i < 7 - remainder; i++) {
           const emptyCell = document.createElement('div');
-          emptyCell.className = 'min-h-[76px] sm:min-h-[96px] bg-slate-50/50';
+          emptyCell.className = 'min-h-[68px] sm:min-h-[96px] bg-slate-50/50 min-w-0';
           grid.appendChild(emptyCell);
         }
       }
@@ -1288,7 +1242,7 @@
       const theme = COLOR_THEMES[child.color] || COLOR_THEMES.orange;
 
       const header = document.getElementById('dayModalHeader');
-      header.className = `px-5 py-4 text-white flex items-center justify-between ${theme.modalHeader}`;
+      header.className = `px-4 sm:px-5 py-3.5 text-white flex items-center justify-between gap-2 shrink-0 min-w-0 ${theme.modalHeader}`;
 
       document.getElementById('dayModalChildName').textContent = child.name;
       document.getElementById('dayModalDateTitle').textContent = formatJapaneseDate(ymd);
@@ -1322,13 +1276,13 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.onclick = () => addChoreRecord(chore);
-        btn.className = 'flex items-center justify-between p-3 rounded-2xl border-2 border-slate-200 hover:border-amber-400 hover:bg-amber-50/60 active:scale-95 transition text-left bg-white shadow-2xs';
+        btn.className = 'flex items-center justify-between p-2.5 sm:p-3 rounded-2xl border-2 border-slate-200 hover:border-amber-400 hover:bg-amber-50/60 active:scale-95 transition text-left bg-white shadow-2xs min-w-0';
         btn.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-xl shrink-0">${escapeHtml(chore.icon || '⭐')}</span>
-            <span class="font-bold text-sm text-slate-800 truncate">${escapeHtml(chore.name)}</span>
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+            <span class="text-lg sm:text-xl shrink-0">${escapeHtml(chore.icon || '⭐')}</span>
+            <span class="font-bold text-xs sm:text-sm text-slate-800 truncate">${escapeHtml(chore.name)}</span>
           </div>
-          <span class="ml-2 px-2 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold shrink-0">
+          <span class="ml-1.5 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] sm:text-xs font-extrabold shrink-0">
             +${formatNumber(chore.price)}円
           </span>
         `;
@@ -1349,7 +1303,7 @@
 
       if (dayRecords.length === 0) {
         list.innerHTML = `
-          <div class="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-400">
+          <div class="text-center py-5 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-400">
             まだ記録がありません。上のボタンから追加してください。
           </div>
         `;
@@ -1359,14 +1313,14 @@
       list.innerHTML = '';
       dayRecords.forEach((rec) => {
         const item = document.createElement('div');
-        item.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80';
+        item.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 min-w-0';
         item.innerHTML = `
-          <div class="flex items-center gap-2.5">
-            <span class="text-lg">${escapeHtml(rec.icon || '⭐')}</span>
-            <span class="font-bold text-sm text-slate-700">${escapeHtml(rec.choreName)}</span>
-            <span class="text-xs font-extrabold text-amber-600">+${formatNumber(rec.price)}円</span>
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span class="text-base sm:text-lg shrink-0">${escapeHtml(rec.icon || '⭐')}</span>
+            <span class="font-bold text-xs sm:text-sm text-slate-700 truncate">${escapeHtml(rec.choreName)}</span>
+            <span class="text-xs font-extrabold text-amber-600 shrink-0">+${formatNumber(rec.price)}円</span>
           </div>
-          <button type="button" onclick="deleteChoreRecord('${rec.id}')" title="取り消す" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition flex items-center justify-center">
+          <button type="button" onclick="deleteChoreRecord('${rec.id}')" title="取り消す" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition flex items-center justify-center shrink-0">
             <i class="fa-solid fa-trash-can text-sm"></i>
           </button>
         `;
@@ -1519,13 +1473,12 @@
         listData = listData.filter((p) => p.date.startsWith(monthPrefix));
       }
 
-      // 日付の新しい順にソート
       listData.sort((a, b) => b.date.localeCompare(a.date));
 
       const container = document.getElementById('payoutHistoryList');
       if (listData.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-sm">
+          <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs sm:text-sm">
             おこづかいを渡した記録はまだありません
           </div>
         `;
@@ -1535,30 +1488,28 @@
       container.innerHTML = '';
       listData.forEach((item) => {
         const row = document.createElement('div');
-        row.className = 'flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white transition';
+        row.className = 'flex items-center justify-between gap-2.5 p-3 sm:p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white transition min-w-0';
         row.innerHTML = `
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
               <i class="fa-solid fa-yen-sign"></i>
             </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-slate-500">${escapeHtml(formatJapaneseDate(item.date))}</span>
-              </div>
-              <div class="font-bold text-sm text-slate-800 truncate mt-0.5">
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] sm:text-xs font-bold text-slate-500 truncate">${escapeHtml(formatJapaneseDate(item.date))}</div>
+              <div class="font-bold text-xs sm:text-sm text-slate-800 truncate mt-0.5">
                 ${item.memo ? escapeHtml(item.memo) : '<span class="text-slate-400 font-normal">メモなし</span>'}
               </div>
             </div>
           </div>
 
-          <div class="flex items-center gap-3 ml-auto">
-            <span class="text-lg font-extrabold text-emerald-600">${formatNumber(item.amount)}<span class="text-xs font-bold ml-0.5">円</span></span>
-            <div class="flex items-center gap-1">
-              <button onclick="openPayoutModal('${item.id}')" title="編集" class="p-2 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition">
-                <i class="fa-solid fa-pen"></i>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-base sm:text-lg font-extrabold text-emerald-600">${formatNumber(item.amount)}<span class="text-xs font-bold ml-0.5">円</span></span>
+            <div class="flex items-center gap-0.5">
+              <button type="button" onclick="openPayoutModal('${item.id}')" title="編集" class="p-2 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition">
+                <i class="fa-solid fa-pen text-xs sm:text-sm"></i>
               </button>
-              <button onclick="deletePayout('${item.id}')" title="削除" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-                <i class="fa-solid fa-trash-can"></i>
+              <button type="button" onclick="deletePayout('${item.id}')" title="削除" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                <i class="fa-solid fa-trash-can text-xs sm:text-sm"></i>
               </button>
             </div>
           </div>
@@ -1572,7 +1523,6 @@
     // -------------------------------------------------------------------------
     function openSettingsModal(initialTab = 'general') {
       try {
-        // フォームに現在値を反映
         document.getElementById('settingChildName0').value = appState.children[0].name;
         document.getElementById('settingChildColor0').value = appState.children[0].color || 'orange';
         document.getElementById('settingChildName1').value = appState.children[1].name;
@@ -1614,20 +1564,19 @@
         const btn = document.getElementById(`stab-${t}`);
         const content = document.getElementById(`scontent-${t}`);
         if (t === tabName) {
-          btn.className = 'settings-tab min-w-0 w-full px-1.5 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center bg-white text-slate-800 border-t border-x border-slate-200 -mb-px transition';
+          btn.className = 'settings-tab min-w-0 w-full px-1 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center bg-white text-slate-800 border-t border-x border-slate-200 -mb-px transition';
           content.classList.remove('hidden');
         } else {
-          btn.className = 'settings-tab min-w-0 w-full px-1.5 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center text-slate-500 hover:text-slate-700 transition';
+          btn.className = 'settings-tab min-w-0 w-full px-1 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center text-slate-500 hover:text-slate-700 transition';
           content.classList.add('hidden');
         }
       });
     }
 
-    // 子供の名前・カラー保存
     function saveChildrenSettings() {
-      const name0 = document.getElementById('settingChildName0').value.trim() || '子供1';
+      const name0 = document.getElementById('settingChildName0').value.trim() || 'おにいちゃん';
       const color0 = document.getElementById('settingChildColor0').value;
-      const name1 = document.getElementById('settingChildName1').value.trim() || '子供2';
+      const name1 = document.getElementById('settingChildName1').value.trim() || 'いもうと';
       const color1 = document.getElementById('settingChildColor1').value;
 
       appState.children[0].name = name0;
@@ -1640,7 +1589,6 @@
       showToast('お子さまの設定を保存しました');
     }
 
-    // PINロック設定UIの切り替え
     function togglePinSettingUI(autoSaveIfDisabled = true) {
       const enabled = document.getElementById('settingPinEnabled').checked;
       const fields = document.getElementById('pinSettingFields');
@@ -1692,16 +1640,16 @@
 
       appState.chores.forEach((chore) => {
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white';
+        row.className = 'flex items-center justify-between gap-2 p-2.5 sm:p-3 rounded-xl border border-slate-200 bg-white min-w-0';
         row.innerHTML = `
-          <div class="flex items-center gap-3">
-            <span class="text-xl">${escapeHtml(chore.icon || '⭐')}</span>
-            <div>
-              <div class="font-bold text-sm text-slate-800">${escapeHtml(chore.name)}</div>
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="text-xl shrink-0">${escapeHtml(chore.icon || '⭐')}</span>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-sm text-slate-800 truncate">${escapeHtml(chore.name)}</div>
               <div class="text-xs font-bold text-amber-600">${formatNumber(chore.price)}円</div>
             </div>
           </div>
-          <div class="flex items-center gap-1">
+          <div class="flex items-center gap-1 shrink-0">
             <button type="button" onclick="startEditChore('${chore.id}')" class="p-2 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition" title="編集">
               <i class="fa-solid fa-pen"></i>
             </button>
@@ -1831,9 +1779,9 @@
       const dots = document.getElementById('pinDots').children;
       for (let i = 0; i < 4; i++) {
         if (i < pinInputBuffer.length) {
-          dots[i].className = 'w-4 h-4 rounded-full bg-amber-400 border-2 border-amber-400 transition-colors';
+          dots[i].className = 'w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-amber-400 transition-colors';
         } else {
-          dots[i].className = 'w-4 h-4 rounded-full border-2 border-slate-500 transition-colors';
+          dots[i].className = 'w-3.5 h-3.5 rounded-full border-2 border-slate-500 transition-colors';
         }
       }
     }
@@ -1905,7 +1853,6 @@
     // Google Drive API 連携（複数端末同期）
     // -------------------------------------------------------------------------
     function initGoogleScripts() {
-      // gapi と google.accounts のロードを待機して初期化
       const checkInterval = setInterval(() => {
         if (typeof gapi !== 'undefined' && !gapiInited) {
           gapi.load('client', async () => {
@@ -1965,7 +1912,6 @@
               updateGdriveModalUI();
               updateSyncStatusHeaderUI();
               showToast('Google Driveに接続しました');
-              // サインイン直後にDrive上のファイルを確認して同期
               await initialSyncWithGoogleDrive();
             }
           }
@@ -1991,7 +1937,6 @@
       showToast('Google Driveからサインアウトしました');
     }
 
-    // DriveのappDataFolder内から既存データファイルを検索
     async function findGdriveDataFile() {
       const res = await gapi.client.drive.files.list({
         spaces: 'appDataFolder',
@@ -2006,12 +1951,10 @@
       return null;
     }
 
-    // 初回接続時の自動マージ/同期判定
     async function initialSyncWithGoogleDrive() {
       try {
         const remoteFile = await findGdriveDataFile();
         if (remoteFile) {
-          // Driveにデータがある場合は読み込んで比較
           const res = await gapi.client.drive.files.get({
             fileId: remoteFile.id,
             alt: 'media'
@@ -2021,7 +1964,6 @@
             const localTime = new Date(appState.updatedAt || 0).getTime();
             const remoteTime = new Date(remoteData.updatedAt || 0).getTime();
             if (remoteTime > localTime) {
-              // Drive側が新しい場合は自動反映
               const keepClientId = appState.gdrive.clientId;
               appState = {
                 ...createDefaultState(),
@@ -2032,12 +1974,10 @@
               renderAll();
               showToast('Google Driveから最新データを読み込みました', 'info');
             } else if (localTime > remoteTime) {
-              // ローカルが新しい場合はDriveへアップロード
               await syncToGoogleDrive(false);
             }
           }
         } else {
-          // Driveにまだファイルがなければ新規作成
           await syncToGoogleDrive(false);
         }
       } catch (e) {
@@ -2046,7 +1986,6 @@
       }
     }
 
-    // Google Drive から手動読み込み
     async function syncFromGoogleDrive(notify = true) {
       if (!gdriveAccessToken) return;
       try {
@@ -2083,7 +2022,6 @@
       }
     }
 
-    // Google Drive へ保存（アップロード）
     async function syncToGoogleDrive(notify = true) {
       if (!gdriveAccessToken) return;
       try {
@@ -2156,14 +2094,14 @@
 
       if (connected) {
         badge.textContent = '接続中';
-        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 shrink-0';
         signInBtn.classList.add('hidden');
         signOutBtn.classList.remove('hidden');
         pullBtn.classList.remove('hidden');
         pushBtn.classList.remove('hidden');
       } else {
         badge.textContent = '未接続';
-        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600 shrink-0';
         signInBtn.classList.remove('hidden');
         signOutBtn.classList.add('hidden');
         pullBtn.classList.add('hidden');
