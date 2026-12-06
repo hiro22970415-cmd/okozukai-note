@@ -1,4 +1,4 @@
-[code_artifact (1).html](https://github.com/user-attachments/files/35939949/code_artifact.1.html)
+[code_artifact.html](https://github.com/user-attachments/files/35940048/code_artifact.html)
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -18,17 +18,17 @@
   <script src="https://apis.google.com/js/api.js" async defer></script>
 
   <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
     html, body {
       max-width: 100%;
       overflow-x: hidden;
       font-family: 'Inter', 'Noto Sans JP', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    .app-title {
-      font-size: clamp(0.95rem, 4.1vw, 1.15rem);
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    .app-title-fluid {
+      font-size: clamp(0.95rem, 3.8vw, 1.15rem);
       line-height: 1.25;
       overflow-wrap: anywhere;
     }
@@ -106,31 +106,31 @@
 
   <!-- ヘッダー -->
   <header class="bg-white border-b border-amber-100 sticky top-0 z-30 shadow-sm w-full">
-    <div class="max-w-5xl mx-auto px-2.5 sm:px-4 py-2.5 sm:h-16 flex flex-wrap items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 min-h-[60px] flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0 flex-1">
-        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm text-sm sm:text-lg shrink-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm text-base sm:text-lg shrink-0">
           <i class="fa-solid fa-coins"></i>
         </div>
-        <div class="min-w-0 flex-1">
-          <h1 class="app-title font-bold text-slate-800">おてつだい＆おこづかい帳</h1>
+        <div class="min-w-0">
+          <h1 class="font-bold app-title-fluid text-slate-800">おてつだい＆おこづかい帳</h1>
           <p class="text-[11px] text-slate-500 hidden sm:block">毎日の頑張りを記録して楽しくおこづかい管理</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 relative z-10">
         <!-- Google Drive 同期ステータスバッジ -->
-        <button id="headerSyncBtn" onclick="openSettingsModal('sync')" title="データ同期・バックアップ設定" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+        <button type="button" id="headerSyncBtn" onclick="openSettingsModal('sync')" title="データ同期・バックアップ設定" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 transition cursor-pointer">
           <i id="syncStatusIcon" class="fa-brands fa-google-drive text-slate-500"></i>
           <span id="syncStatusText" class="hidden md:inline">ローカル保存</span>
         </button>
 
         <!-- ロックボタン（PIN有効時のみ表示） -->
-        <button id="headerLockBtn" onclick="lockApp()" title="画面をロック" class="hidden p-2 sm:p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 transition">
+        <button type="button" id="headerLockBtn" onclick="lockApp()" title="画面をロック" class="hidden p-2 sm:p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-700 transition cursor-pointer">
           <i class="fa-solid fa-lock"></i>
         </button>
 
         <!-- 設定ボタン -->
-        <button onclick="openSettingsModal('general')" class="flex items-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-medium shadow-sm transition whitespace-nowrap">
+        <button type="button" id="headerSettingsBtn" onclick="openSettingsModal('general')" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
           <i class="fa-solid fa-gear"></i>
           <span>設定</span>
         </button>
@@ -426,30 +426,30 @@
   <!-- ===================================================================== -->
   <!-- モーダル3: 設定モーダル（子供の名前・お手伝いメニュー・Google Drive・PIN） -->
   <!-- ===================================================================== -->
-  <div id="settingsModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-2.5 sm:p-4">
-    <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden animate-modal flex flex-col max-h-[92vh]">
+  <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden animate-modal flex flex-col max-h-[90vh]">
       <!-- ヘッダー -->
       <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-slate-800 text-white flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2 min-w-0">
+        <div class="flex items-center gap-2">
           <i class="fa-solid fa-gear text-amber-400"></i>
-          <h3 class="text-base sm:text-lg font-bold truncate">アプリ設定</h3>
+          <h3 class="text-base sm:text-lg font-bold">アプリ設定</h3>
         </div>
-        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition shrink-0">
+        <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <!-- 設定タブナビゲーション（スマホでも見切れない3列均等＆折り返し対応） -->
-      <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-100/80 p-1.5 gap-1 shrink-0">
-        <button onclick="switchSettingsTab('general')" id="stab-general" class="settings-tab px-1.5 py-2 rounded-xl text-[11px] sm:text-sm font-bold leading-tight text-center transition flex flex-col sm:flex-row items-center justify-center gap-1">
+      <!-- 設定タブナビゲーション（スマホでも見切れない均等3列） -->
+      <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50 px-1.5 sm:px-2 pt-2 gap-1 shrink-0">
+        <button type="button" onclick="switchSettingsTab('general')" id="stab-general" class="settings-tab flex flex-col sm:flex-row items-center justify-center gap-1 px-1.5 sm:px-3 py-2 rounded-t-xl text-[11px] sm:text-sm font-bold text-center leading-tight transition cursor-pointer">
           <i class="fa-solid fa-children text-xs sm:text-sm"></i>
           <span>子供・ロック</span>
         </button>
-        <button onclick="switchSettingsTab('chores')" id="stab-chores" class="settings-tab px-1.5 py-2 rounded-xl text-[11px] sm:text-sm font-bold leading-tight text-center transition flex flex-col sm:flex-row items-center justify-center gap-1">
+        <button type="button" onclick="switchSettingsTab('chores')" id="stab-chores" class="settings-tab flex flex-col sm:flex-row items-center justify-center gap-1 px-1.5 sm:px-3 py-2 rounded-t-xl text-[11px] sm:text-sm font-bold text-center leading-tight transition cursor-pointer">
           <i class="fa-solid fa-broom text-xs sm:text-sm"></i>
           <span>お手伝いメニュー</span>
         </button>
-        <button onclick="switchSettingsTab('sync')" id="stab-sync" class="settings-tab px-1.5 py-2 rounded-xl text-[11px] sm:text-sm font-bold leading-tight text-center transition flex flex-col sm:flex-row items-center justify-center gap-1">
+        <button type="button" onclick="switchSettingsTab('sync')" id="stab-sync" class="settings-tab flex flex-col sm:flex-row items-center justify-center gap-1 px-1.5 sm:px-3 py-2 rounded-t-xl text-[11px] sm:text-sm font-bold text-center leading-tight transition cursor-pointer">
           <i class="fa-brands fa-google-drive text-xs sm:text-sm"></i>
           <span>Drive・保存</span>
         </button>
@@ -1491,32 +1491,48 @@
     // 設定モーダル管理
     // -------------------------------------------------------------------------
     function openSettingsModal(initialTab = 'general') {
-      // フォームに現在値を反映
-      document.getElementById('settingChildName0').value = appState.children[0].name;
-      document.getElementById('settingChildColor0').value = appState.children[0].color || 'orange';
-      document.getElementById('settingChildName1').value = appState.children[1].name;
-      document.getElementById('settingChildColor1').value = appState.children[1].color || 'sky';
+      try {
+        // フォームに現在値を反映
+        const name0El = document.getElementById('settingChildName0');
+        const color0El = document.getElementById('settingChildColor0');
+        const name1El = document.getElementById('settingChildName1');
+        const color1El = document.getElementById('settingChildColor1');
+        if (name0El) name0El.value = appState.children[0].name;
+        if (color0El) color0El.value = appState.children[0].color || 'orange';
+        if (name1El) name1El.value = appState.children[1].name;
+        if (color1El) color1El.value = appState.children[1].color || 'sky';
 
-      document.getElementById('settingPinEnabled').checked = !!appState.security.pinEnabled;
-      document.getElementById('settingPinCode').value = appState.security.pinCode || '0000';
-      togglePinSettingUI(false);
+        const pinEnabledEl = document.getElementById('settingPinEnabled');
+        const pinCodeEl = document.getElementById('settingPinCode');
+        if (pinEnabledEl) pinEnabledEl.checked = !!(appState.security && appState.security.pinEnabled);
+        if (pinCodeEl) pinCodeEl.value = (appState.security && appState.security.pinCode) || '0000';
+        togglePinSettingUI(false);
 
-      document.getElementById('gdriveClientIdInput').value = appState.gdrive.clientId || '';
-      document.getElementById('gdriveAutoSyncCheck').checked = !!appState.gdrive.autoSync;
-      updateGdriveModalUI();
+        const clientIdEl = document.getElementById('gdriveClientIdInput');
+        const autoSyncEl = document.getElementById('gdriveAutoSyncCheck');
+        if (clientIdEl) clientIdEl.value = (appState.gdrive && appState.gdrive.clientId) || '';
+        if (autoSyncEl) autoSyncEl.checked = !!(appState.gdrive && appState.gdrive.autoSync);
+        updateGdriveModalUI();
 
-      renderSettingsChoreList();
-      switchSettingsTab(initialTab);
+        renderSettingsChoreList();
+        switchSettingsTab(initialTab);
+      } catch (err) {
+        console.error('openSettingsModal error:', err);
+      }
 
       const modal = document.getElementById('settingsModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
     }
 
     function closeSettingsModal() {
       const modal = document.getElementById('settingsModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
       resetChoreForm();
       renderAll();
     }
@@ -1525,11 +1541,12 @@
       ['general', 'chores', 'sync'].forEach((t) => {
         const btn = document.getElementById(`stab-${t}`);
         const content = document.getElementById(`scontent-${t}`);
+        if (!btn || !content) return;
         if (t === tabName) {
-          btn.className = 'settings-tab px-1.5 py-2 rounded-xl text-[11px] sm:text-sm font-bold leading-tight text-center bg-white text-slate-800 shadow-xs transition flex flex-col sm:flex-row items-center justify-center gap-1';
+          btn.className = 'settings-tab flex flex-col sm:flex-row items-center justify-center gap-1 px-1.5 sm:px-3 py-2 rounded-t-xl text-[11px] sm:text-sm font-bold text-center leading-tight bg-white text-slate-800 border-t border-x border-slate-200 -mb-px transition cursor-pointer';
           content.classList.remove('hidden');
         } else {
-          btn.className = 'settings-tab px-1.5 py-2 rounded-xl text-[11px] sm:text-sm font-bold leading-tight text-center text-slate-500 hover:text-slate-700 transition flex flex-col sm:flex-row items-center justify-center gap-1';
+          btn.className = 'settings-tab flex flex-col sm:flex-row items-center justify-center gap-1 px-1.5 sm:px-3 py-2 rounded-t-xl text-[11px] sm:text-sm font-bold text-center leading-tight text-slate-500 hover:text-slate-700 transition cursor-pointer';
           content.classList.add('hidden');
         }
       });
