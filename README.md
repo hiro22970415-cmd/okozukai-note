@@ -1,4 +1,4 @@
-[Uploading code_artifact (1).html…]()
+[code_artifact_スマホ設定画面修正版.html](https://github.com/user-attachments/files/35940728/code_artifact_.html)
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -434,8 +434,8 @@
   <!-- ===================================================================== -->
   <!-- モーダル3: 設定モーダル（子供の名前・お手伝いメニュー・Google Drive・PIN） -->
   <!-- ===================================================================== -->
-  <div id="settingsModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden p-0 items-end justify-center sm:p-4 sm:items-center">
-    <div class="bg-white w-full max-w-none h-[92dvh] rounded-t-2xl sm:w-full sm:max-w-xl sm:h-auto sm:max-h-[90vh] sm:rounded-2xl shadow-2xl overflow-hidden animate-modal flex flex-col min-w-0">
+  <div id="settingsModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden p-3 items-center justify-center sm:p-4">
+    <div class="bg-white w-[94vw] max-w-xl h-[88dvh] max-h-[48rem] rounded-2xl shadow-2xl overflow-hidden animate-modal flex flex-col min-w-0 sm:h-auto sm:max-h-[90vh]">
       <!-- ヘッダー -->
       <div class="px-4 sm:px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between gap-2 shrink-0 min-w-0">
         <div class="flex items-center gap-2 min-w-0">
@@ -464,7 +464,7 @@
       </div>
 
       <!-- 設定コンテンツエリア -->
-      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-6 min-w-0">
+      <div class="p-4 sm:p-5 overflow-y-auto overscroll-contain flex-1 min-h-0 space-y-6 min-w-0">
 
         <!-- タブ1: 子供の名前・テーマ・PINロック -->
         <div id="scontent-general" class="space-y-6 min-w-0">
