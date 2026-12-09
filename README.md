@@ -17,7 +17,7 @@
   <script src="https://apis.google.com/js/api.js" async defer></script>
 
   <style>
-    /* 全要素ボックスサイズ統一とスマホ縦画面の横はみ出し完全防止 */
+    /* 全要素ボックスサイズ統一と横はみ出し完全防止 */
     *, *::before, *::after {
       box-sizing: border-box;
     }
@@ -41,22 +41,30 @@
       margin: 0;
       padding: 0;
       font-family: 'Inter', 'Noto Sans JP', sans-serif;
-      background-color: rgba(255, 251, 235, 0.6);
+      background-color: rgba(255, 251, 235, 0.65);
       color: #1e293b;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* コンテナ・フレックス・グリッドのはみ出し防止 */
-    header, main, footer, section {
+    /* ===================================================================== */
+    /* PC表示モード (body.mode-pc) と スマホ表示モード (body.mode-mobile) の比率制御 */
+    /* ===================================================================== */
+    body.mode-pc .layout-container {
       width: 100%;
-      max-width: 100%;
-    }
-
-    .safe-container {
-      width: 100%;
-      max-width: 64rem;
+      max-width: 64rem; /* 1024px */
       margin-left: auto;
       margin-right: auto;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    body.mode-mobile .layout-container {
+      width: 100%;
+      max-width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 0.625rem;
+      padding-right: 0.625rem;
     }
 
     .flex-truncate-box {
@@ -64,52 +72,87 @@
       flex: 1 1 0%;
     }
 
-    /* レスポンシブタイトル（縦画面でも折り返し・縮小して収まる） */
-    .app-title {
-      font-size: clamp(0.95rem, 4.1vw, 1.45rem);
+    /* タイトルサイズ調整 */
+    body.mode-pc .app-title {
+      font-size: 1.45rem;
+      line-height: 1.25;
+    }
+    body.mode-mobile .app-title {
+      font-size: clamp(0.95rem, 4.1vw, 1.2rem);
       line-height: 1.25;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
 
-    /* スマホ縦画面でも潰れない2列・7列グリッドのフォールバック定義 */
+    /* 2列均等グリッド（子供タブ・日別お手伝いボタン等） */
     .grid-2col-safe {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       width: 100%;
     }
 
-    .summary-grid-safe {
+    /* サマリー金額カードグリッド: PCは横4列、スマホは縦2x2列 */
+    body.mode-pc .summary-grid-adaptive {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      width: 100%;
+    }
+    body.mode-mobile .summary-grid-adaptive {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.5rem;
       width: 100%;
     }
 
-    @media (min-width: 1024px) {
-      .summary-grid-safe {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.75rem;
-      }
-    }
-
+    /* カレンダー7列均等グリッド */
     .calendar-7col {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       width: 100%;
     }
 
+    body.mode-pc .calendar-cell-height {
+      min-height: 98px;
+      padding: 0.5rem;
+    }
+    body.mode-mobile .calendar-cell-height {
+      min-height: 66px;
+      padding: 0.25rem;
+    }
+
+    /* 設定3タブ均等グリッド */
     .settings-3tab-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       width: 100%;
     }
 
-    /* モーダル本体（縦画面でも必ず画面内に収まり内部スクロールする） */
-    .modal-panel {
+    /* モーダル配置のPC / スマホ適応 */
+    body.mode-pc .modal-backdrop {
+      padding: 1rem;
+      align-items: center;
+      justify-content: center;
+    }
+    body.mode-mobile .modal-backdrop {
+      padding: 0;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    body.mode-pc .modal-panel {
+      width: 100%;
+      max-width: 34rem;
+      border-radius: 1.5rem;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    body.mode-mobile .modal-panel {
       width: 100%;
       max-width: 100%;
-      max-height: 88vh;
+      border-radius: 1.5rem 1.5rem 0 0;
       max-height: 88dvh;
       display: flex;
       flex-direction: column;
@@ -139,12 +182,40 @@
       justify-content: center;
     }
 
-    /* フォーム入力欄のはみ出し防止 */
     input, select, button {
       max-width: 100%;
     }
 
-    /* カスタムスクロールバー */
+    /* 画面モード切替ポップアップ通知アニメーション */
+    @keyframes bannerSlideDown {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -24px);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+    .animate-banner {
+      animation: bannerSlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* モーダルアニメーション */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-modal {
+      animation: fadeInUp 0.18s ease-out forwards;
+    }
+
     ::-webkit-scrollbar {
       width: 5px;
       height: 5px;
@@ -156,27 +227,29 @@
       background: #cbd5e1;
       border-radius: 9999px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
-
-    /* モーダルアニメーション */
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(12px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    .animate-modal {
-      animation: fadeInUp 0.18s ease-out forwards;
-    }
   </style>
 </head>
-<body class="bg-amber-50/60 text-slate-800 flex flex-col">
+<body class="mode-mobile bg-amber-50/60 text-slate-800 flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- 画面比率自動切替ポップアップ通知バナー -->
+  <!-- ===================================================================== -->
+  <div id="deviceSwitchBanner" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 hidden w-[92%] max-w-sm animate-banner">
+    <div class="bg-slate-900/95 text-white border border-slate-700 rounded-2xl px-4 py-3 shadow-2xl flex items-center justify-between gap-3 backdrop-blur-md">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="deviceBannerIconBox" class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+          <i id="deviceBannerIcon" class="fa-solid fa-mobile-screen-button"></i>
+        </div>
+        <div class="min-w-0">
+          <p id="deviceBannerTitle" class="text-xs sm:text-sm font-bold text-white leading-snug">スマートフォン用の画面に切り替えます</p>
+          <p id="deviceBannerSub" class="text-[11px] text-slate-300 truncate">縦画面で見やすいレイアウトに自動調整しました</p>
+        </div>
+      </div>
+      <button type="button" onclick="hideDeviceSwitchBanner()" aria-label="通知を閉じる" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center shrink-0 transition">
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
+    </div>
+  </div>
 
   <!-- ===================================================================== -->
   <!-- PINロック画面オーバーレイ -->
@@ -189,7 +262,6 @@
       <h2 class="text-lg sm:text-xl font-bold mb-1">保護者ロック</h2>
       <p class="text-xs sm:text-sm text-slate-400 mb-5">4桁の暗証番号を入力してください</p>
       
-      <!-- PINドット表示 -->
       <div id="pinDots" class="flex justify-center gap-4 mb-5">
         <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-500 transition-colors"></div>
         <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-500 transition-colors"></div>
@@ -198,7 +270,6 @@
       </div>
       <p id="pinErrorMsg" class="text-rose-400 text-xs h-4 mb-2 font-medium"></p>
 
-      <!-- テンキー -->
       <div class="grid grid-cols-3 gap-2.5 max-w-[250px] mx-auto">
         <button type="button" onclick="enterPinDigit('1')" class="h-12 sm:h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-lg sm:text-xl font-semibold transition">1</button>
         <button type="button" onclick="enterPinDigit('2')" class="h-12 sm:h-14 rounded-2xl bg-slate-700/80 hover:bg-slate-600 active:scale-95 text-lg sm:text-xl font-semibold transition">2</button>
@@ -222,23 +293,29 @@
   <!-- ===================================================================== -->
   <!-- ヘッダー -->
   <!-- ===================================================================== -->
-  <header class="bg-white border-b border-amber-100 sticky top-0 z-30 shadow-sm">
-    <div class="safe-container px-2.5 sm:px-4 py-2.5 flex items-center justify-between gap-1.5 sm:gap-2">
+  <header class="bg-white border-b border-amber-100 sticky top-0 z-30 shadow-sm w-full">
+    <div class="layout-container py-2.5 flex items-center justify-between gap-1.5 sm:gap-2">
       <div class="flex items-center gap-2 flex-truncate-box">
         <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm text-sm sm:text-lg shrink-0">
           <i class="fa-solid fa-coins"></i>
         </div>
         <div class="flex-truncate-box">
           <h1 class="app-title font-extrabold text-slate-800 truncate">おてつだい＆おこづかい帳</h1>
-          <p class="text-[11px] text-slate-500 hidden sm:block truncate">毎日の頑張りを記録して楽しくおこづかい管理</p>
+          <p class="pc-only-sub text-[11px] text-slate-500 hidden truncate">毎日の頑張りを記録して楽しくおこづかい管理</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- 表示比率手動切替ボタン（スマホ / PC） -->
+        <button type="button" id="layoutToggleBtn" onclick="toggleDeviceLayoutManual()" title="画面表示モード切替（スマホ / PC）" class="flex items-center gap-1 px-2 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 transition shrink-0">
+          <i id="layoutToggleIcon" class="fa-solid fa-mobile-screen-button"></i>
+          <span id="layoutToggleLabel" class="text-[11px]">スマホ表示</span>
+        </button>
+
         <!-- Google Drive 同期ステータスバッジ -->
         <button type="button" id="headerSyncBtn" onclick="openSettingsModal('sync')" title="データ同期・バックアップ設定" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition shrink-0">
           <i id="syncStatusIcon" class="fa-brands fa-google-drive text-slate-500"></i>
-          <span id="syncStatusText" class="hidden md:inline">ローカル保存</span>
+          <span id="syncStatusText" class="pc-only-label hidden">ローカル保存</span>
         </button>
 
         <!-- ロックボタン（PIN有効時のみ表示） -->
@@ -247,7 +324,7 @@
         </button>
 
         <!-- 設定ボタン -->
-        <button type="button" id="headerSettingsBtn" onclick="openSettingsModal('general')" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0">
+        <button type="button" id="headerSettingsBtn" onclick="openSettingsModal('general')" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shadow-sm transition shrink-0">
           <i class="fa-solid fa-gear"></i>
           <span>設定</span>
         </button>
@@ -258,7 +335,7 @@
   <!-- ===================================================================== -->
   <!-- メインコンテンツ -->
   <!-- ===================================================================== -->
-  <main class="flex-1 safe-container px-2.5 sm:px-4 py-3 sm:py-5 space-y-3 sm:space-y-5">
+  <main class="flex-1 layout-container py-3 sm:py-5 space-y-3 sm:space-y-5">
 
     <!-- 子供切り替えタブ -->
     <section aria-label="子供の選択" class="grid-2col-safe gap-2 sm:gap-3">
@@ -277,7 +354,7 @@
       </button>
     </section>
 
-    <!-- 集計サマリーカード（モバイル縦画面はコンパクトな2x2グリッド） -->
+    <!-- 集計サマリーカード（スマホ: 2x2グリッド / PC: 横4列グリッド） -->
     <section id="summarySection" class="rounded-2xl sm:rounded-3xl p-3 sm:p-6 text-white shadow-md transition-colors duration-300">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4">
         <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
@@ -290,8 +367,8 @@
         </button>
       </div>
 
-      <!-- 2x2 金額カードグリッド -->
-      <div class="summary-grid-safe">
+      <!-- アダプティブ金額カードグリッド -->
+      <div class="summary-grid-adaptive">
         <!-- 今月のお手伝い合計 -->
         <div class="bg-white/15 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 border border-white/20 min-w-0">
           <div class="text-[11px] sm:text-xs text-white/90 font-medium mb-0.5 flex items-center gap-1 min-w-0">
@@ -354,9 +431,9 @@
           <span class="truncate">渡した履歴一覧</span>
         </button>
       </div>
-      <div class="hidden md:flex items-center gap-2 pr-3 text-xs text-slate-500 shrink-0">
+      <div class="pc-only-hint hidden items-center gap-2 pr-3 text-xs text-slate-500 shrink-0">
         <i class="fa-solid fa-circle-info text-amber-500"></i>
-        <span>日付をタップしてお手伝いを記録できます</span>
+        <span>日付をクリックしてお手伝いを記録できます</span>
       </div>
     </div>
 
@@ -364,11 +441,10 @@
     <!-- カレンダービュー -->
     <!-- =================================================================== -->
     <section id="calendarView" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-      <!-- カレンダーナビゲーション -->
       <div class="p-2.5 sm:px-6 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-1.5 bg-slate-50/60">
         <button type="button" onclick="changeMonth(-1)" class="px-2.5 py-2 sm:px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 text-slate-700 font-medium text-xs sm:text-sm shadow-sm transition flex items-center gap-1 shrink-0">
           <i class="fa-solid fa-chevron-left"></i>
-          <span class="hidden sm:inline">前月</span>
+          <span class="pc-only-label hidden">前月</span>
         </button>
 
         <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
@@ -379,7 +455,7 @@
         </div>
 
         <button type="button" onclick="changeMonth(1)" class="px-2.5 py-2 sm:px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 text-slate-700 font-medium text-xs sm:text-sm shadow-sm transition flex items-center gap-1 shrink-0">
-          <span class="hidden sm:inline">翌月</span>
+          <span class="pc-only-label hidden">翌月</span>
           <i class="fa-solid fa-chevron-right"></i>
         </button>
       </div>
@@ -425,7 +501,6 @@
         </div>
       </div>
 
-      <!-- 履歴リストコンテナ -->
       <div id="payoutHistoryList" class="space-y-2.5">
         <!-- JSで動的に生成 -->
       </div>
@@ -434,16 +509,15 @@
   </main>
 
   <!-- フッター -->
-  <footer class="safe-container px-4 py-5 text-center text-[11px] sm:text-xs text-slate-400">
+  <footer class="layout-container py-5 text-center text-[11px] sm:text-xs text-slate-400">
     おてつだい＆おこづかい帳 — データは端末内およびGoogle Driveに保存できます
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- モーダル1: 日別お手伝い登録・編集ボトムシートモーダル -->
+  <!-- モーダル1: 日別お手伝い登録・編集モーダル -->
   <!-- ===================================================================== -->
-  <div id="dayModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden p-0 items-end justify-center sm:p-4 sm:items-center">
-    <div class="modal-panel bg-white rounded-t-3xl sm:max-w-lg sm:rounded-3xl shadow-2xl animate-modal">
-      <!-- モーダルヘッダー -->
+  <div id="dayModal" class="modal-backdrop fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden">
+    <div class="modal-panel bg-white shadow-2xl animate-modal">
       <div id="dayModalHeader" class="px-4 sm:px-5 py-3.5 text-white flex items-center justify-between gap-2 shrink-0">
         <div class="flex-truncate-box">
           <div id="dayModalChildName" class="text-xs font-bold opacity-90 truncate">おにいちゃん</div>
@@ -454,9 +528,7 @@
         </button>
       </div>
 
-      <!-- モーダルボディ（内部スクロール可能） -->
       <div class="modal-scroll-body p-4 sm:p-5 space-y-4">
-        <!-- お手伝い追加ボタン一覧 -->
         <div>
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold text-slate-500">タップしてお手伝いを追加</span>
@@ -464,12 +536,9 @@
               <i class="fa-solid fa-pen-to-square"></i> メニュー編集
             </button>
           </div>
-          <div id="choreButtonsGrid" class="grid-2col-safe gap-2">
-            <!-- JSで動的にお手伝いメニューボタンを生成 -->
-          </div>
+          <div id="choreButtonsGrid" class="grid-2col-safe gap-2"></div>
         </div>
 
-        <!-- この日の記録済みリスト -->
         <div class="border-t border-slate-100 pt-3.5">
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold text-slate-500">この日にやったお手伝い</span>
@@ -477,13 +546,10 @@
               合計: <span id="dayModalTotalAmount" class="text-amber-600 text-base">0</span> 円
             </span>
           </div>
-          <div id="dayRecordedList" class="space-y-2">
-            <!-- JSで動的に記録済みアイテムを生成 -->
-          </div>
+          <div id="dayRecordedList" class="space-y-2"></div>
         </div>
       </div>
 
-      <!-- モーダルフッター -->
       <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
         <button type="button" onclick="closeDayModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">
           完了
@@ -495,8 +561,8 @@
   <!-- ===================================================================== -->
   <!-- モーダル2: おこづかいを渡す（支給登録・編集）モーダル -->
   <!-- ===================================================================== -->
-  <div id="payoutModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden p-0 items-end justify-center sm:p-4 sm:items-center">
-    <div class="modal-panel bg-white rounded-t-3xl sm:max-w-md sm:rounded-3xl shadow-2xl animate-modal">
+  <div id="payoutModal" class="modal-backdrop fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden">
+    <div class="modal-panel bg-white shadow-2xl animate-modal">
       <div class="px-4 sm:px-5 py-3.5 bg-emerald-600 text-white flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <i class="fa-solid fa-hand-holding-dollar text-lg shrink-0"></i>
@@ -551,11 +617,10 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- モーダル3: 設定モーダル（フル幅ボトムシート & 内部スクロール） -->
+  <!-- モーダル3: 設定モーダル -->
   <!-- ===================================================================== -->
-  <div id="settingsModal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden p-0 items-end justify-center sm:p-4 sm:items-center">
-    <div class="modal-panel bg-white rounded-t-3xl sm:max-w-xl sm:rounded-3xl shadow-2xl animate-modal">
-      <!-- ヘッダー -->
+  <div id="settingsModal" class="modal-backdrop fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden">
+    <div class="modal-panel bg-white shadow-2xl animate-modal">
       <div class="px-4 sm:px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <i class="fa-solid fa-gear text-amber-400 shrink-0"></i>
@@ -566,7 +631,6 @@
         </button>
       </div>
 
-      <!-- 設定タブナビゲーション（均等3列） -->
       <div class="settings-3tab-grid border-b border-slate-200 bg-slate-50 px-2 pt-2 gap-1 shrink-0">
         <button type="button" onclick="switchSettingsTab('general')" id="stab-general" class="settings-tab w-full px-1 py-2 rounded-t-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 text-center transition min-w-0">
           <i class="fa-solid fa-children shrink-0"></i>
@@ -582,19 +646,15 @@
         </button>
       </div>
 
-      <!-- 設定コンテンツエリア（縦スクロール保証） -->
       <div class="modal-scroll-body p-4 sm:p-5 space-y-5">
-
         <!-- タブ1: 子供の名前・テーマ・PINロック -->
         <div id="scontent-general" class="space-y-5">
-          <!-- 子供の名前設定 -->
           <div class="space-y-3">
             <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2 min-w-0">
               <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-user-pen"></i></span>
               <span class="truncate">お子さまの名前・テーマカラー</span>
             </h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- 子供1 -->
               <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2 min-w-0">
                 <label class="block text-xs font-bold text-slate-500">1人目のお名前</label>
                 <input type="text" id="settingChildName0" maxlength="12" placeholder="例: おにいちゃん" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
@@ -610,7 +670,6 @@
                 </div>
               </div>
 
-              <!-- 子供2 -->
               <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2 min-w-0">
                 <label class="block text-xs font-bold text-slate-500">2人目のお名前</label>
                 <input type="text" id="settingChildName1" maxlength="12" placeholder="例: いもうと" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
@@ -635,7 +694,6 @@
 
           <hr class="border-slate-100" />
 
-          <!-- 保護者PINロック設定 -->
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-3">
               <div class="flex-truncate-box">
@@ -670,7 +728,6 @@
             <p class="text-xs text-slate-500 mt-0.5">よくやるお手伝いの種類や単価を追加・編集・削除できます</p>
           </div>
 
-          <!-- 新規追加フォーム -->
           <form onsubmit="addOrUpdateChore(event)" class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-3">
             <input type="hidden" id="editChoreId" value="" />
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
@@ -709,15 +766,11 @@
             </div>
           </form>
 
-          <!-- 登録済みメニュー一覧 -->
-          <div id="settingsChoreList" class="space-y-2">
-            <!-- JSで動的生成 -->
-          </div>
+          <div id="settingsChoreList" class="space-y-2"></div>
         </div>
 
         <!-- タブ3: Google Drive連携 & JSONバックアップ -->
         <div id="scontent-sync" class="hidden space-y-4">
-          <!-- Google Drive 同期セクション -->
           <div class="p-3.5 sm:p-4 rounded-2xl border border-sky-200 bg-sky-50/50 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 flex-truncate-box">
@@ -732,7 +785,6 @@
               <span id="gdriveConnectionBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600 shrink-0">未接続</span>
             </div>
 
-            <!-- Client ID 入力 -->
             <div class="space-y-1.5">
               <label class="block text-xs font-bold text-slate-700">Google OAuth クライアントID（Webアプリケーション）</label>
               <div class="flex flex-col sm:flex-row gap-2">
@@ -746,7 +798,6 @@
               </p>
             </div>
 
-            <!-- サインイン・同期ボタン群 -->
             <div class="flex flex-wrap items-center gap-2 pt-1">
               <button type="button" id="gdriveSignInBtn" onclick="handleGdriveSignIn()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
                 <i class="fa-brands fa-google"></i>
@@ -765,7 +816,6 @@
               </button>
             </div>
 
-            <!-- 自動同期トグル & 最終同期時刻 -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-sky-200/70 text-xs">
               <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700 min-w-0">
                 <input type="checkbox" id="gdriveAutoSyncCheck" onchange="toggleGdriveAutoSync()" class="rounded text-sky-600 focus:ring-sky-500 shrink-0" />
@@ -775,7 +825,6 @@
             </div>
           </div>
 
-          <!-- 手動JSONエクスポート / インポート -->
           <div class="p-3.5 sm:p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
             <div>
               <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2 min-w-0">
@@ -799,10 +848,8 @@
             </div>
           </div>
         </div>
-
       </div>
 
-      <!-- フッター -->
       <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
         <button type="button" onclick="closeSettingsModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold transition">
           閉じる
@@ -812,7 +859,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 確認ダイアログモーダル（alert/confirm代替） -->
+  <!-- 確認ダイアログモーダル -->
   <!-- ===================================================================== -->
   <div id="confirmModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl animate-modal space-y-4">
@@ -839,13 +886,97 @@
   <!-- ===================================================================== -->
   <script>
     // -------------------------------------------------------------------------
+    // 端末判定（PC / スマホ）と画面比率自動切替・ポップアップ通知
+    // -------------------------------------------------------------------------
+    let currentDeviceMode = 'mobile'; // 'mobile' | 'pc'
+    let bannerTimeoutId = null;
+
+    function isMobileDeviceOrViewport() {
+      const ua = navigator.userAgent || '';
+      const isMobileUA = /iPhone|iPad|iPod|Android|Mobile|Windows Phone/i.test(ua);
+      const isNarrowViewport = window.innerWidth < 768;
+      return isMobileUA || isNarrowViewport;
+    }
+
+    function applyDeviceLayoutMode(mode, showNotification = false) {
+      currentDeviceMode = mode;
+      const body = document.body;
+      const toggleIcon = document.getElementById('layoutToggleIcon');
+      const toggleLabel = document.getElementById('layoutToggleLabel');
+
+      if (mode === 'pc') {
+        body.classList.remove('mode-mobile');
+        body.classList.add('mode-pc');
+        document.querySelectorAll('.pc-only-sub, .pc-only-label').forEach((el) => el.classList.remove('hidden'));
+        document.querySelectorAll('.pc-only-hint').forEach((el) => {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        });
+        if (toggleIcon) toggleIcon.className = 'fa-solid fa-desktop';
+        if (toggleLabel) toggleLabel.textContent = 'PC表示';
+      } else {
+        body.classList.remove('mode-pc');
+        body.classList.add('mode-mobile');
+        document.querySelectorAll('.pc-only-sub, .pc-only-label').forEach((el) => el.classList.add('hidden'));
+        document.querySelectorAll('.pc-only-hint').forEach((el) => {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        });
+        if (toggleIcon) toggleIcon.className = 'fa-solid fa-mobile-screen-button';
+        if (toggleLabel) toggleLabel.textContent = 'スマホ表示';
+      }
+
+      if (showNotification) {
+        showDeviceSwitchBanner(mode);
+      }
+    }
+
+    function showDeviceSwitchBanner(mode) {
+      const banner = document.getElementById('deviceSwitchBanner');
+      const iconBox = document.getElementById('deviceBannerIconBox');
+      const icon = document.getElementById('deviceBannerIcon');
+      const title = document.getElementById('deviceBannerTitle');
+      const sub = document.getElementById('deviceBannerSub');
+
+      if (!banner) return;
+
+      if (mode === 'mobile') {
+        iconBox.className = 'w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0';
+        icon.className = 'fa-solid fa-mobile-screen-button';
+        title.textContent = 'スマートフォン用の画面に切り替えます';
+        sub.textContent = '縦画面で見やすいレイアウトに最適化しました';
+      } else {
+        iconBox.className = 'w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0';
+        icon.className = 'fa-solid fa-desktop';
+        title.textContent = 'PC用の画面比率に切り替えました';
+        sub.textContent = 'ワイド画面で見やすいレイアウトを表示しています';
+      }
+
+      banner.classList.remove('hidden');
+      if (bannerTimeoutId) clearTimeout(bannerTimeoutId);
+      bannerTimeoutId = setTimeout(() => {
+        hideDeviceSwitchBanner();
+      }, 3800);
+    }
+
+    function hideDeviceSwitchBanner() {
+      const banner = document.getElementById('deviceSwitchBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function toggleDeviceLayoutManual() {
+      const nextMode = currentDeviceMode === 'mobile' ? 'pc' : 'mobile';
+      applyDeviceLayoutMode(nextMode, true);
+      renderAll();
+    }
+
+    // -------------------------------------------------------------------------
     // 定数・初期データ定義
     // -------------------------------------------------------------------------
     const STORAGE_KEY = 'okozukai_app_state_v1';
     const GDRIVE_FILE_NAME = 'okozukai_app_data.json';
     const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 
-    // カラーテーマ定義
     const COLOR_THEMES = {
       orange: {
         tabActive: 'bg-orange-500 text-white border-orange-600 shadow-orange-200',
@@ -889,7 +1020,6 @@
       }
     };
 
-    // 初期状態生成関数（デフォルト名: おにいちゃん / いもうと）
     function createDefaultState() {
       return {
         version: 1,
@@ -918,7 +1048,6 @@
       };
     }
 
-    // アプリケーション状態
     let appState = loadState();
     let currentChildIndex = 0;
     let currentView = 'calendar';
@@ -927,7 +1056,6 @@
     let selectedDateStr = null;
     let pinInputBuffer = '';
 
-    // Google Drive API 関連変数
     let tokenClient = null;
     let gapiInited = false;
     let gisInited = false;
@@ -935,9 +1063,13 @@
     let gdriveFileId = null;
 
     // -------------------------------------------------------------------------
-    // 初期化処理
+    // 初期化処理（端末判定＆画面比率切替を実行）
     // -------------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
+      const detectedMobile = isMobileDeviceOrViewport();
+      // スマホ判定時は「スマートフォン用の画面に切り替えます」ポップアップ通知を表示
+      applyDeviceLayoutMode(detectedMobile ? 'mobile' : 'pc', detectedMobile);
+
       if (appState.security && appState.security.pinEnabled) {
         lockApp();
       }
@@ -945,8 +1077,22 @@
       initGoogleScripts();
     });
 
+    // 画面リサイズ・回転時の自動追従
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const shouldBeMobile = isMobileDeviceOrViewport();
+        const targetMode = shouldBeMobile ? 'mobile' : 'pc';
+        if (targetMode !== currentDeviceMode) {
+          applyDeviceLayoutMode(targetMode, targetMode === 'mobile');
+          renderAll();
+        }
+      }, 250);
+    });
+
     // -------------------------------------------------------------------------
-    // ストレージ管理（localStorage & 状態保存）
+    // ストレージ管理
     // -------------------------------------------------------------------------
     function loadState() {
       try {
@@ -1229,14 +1375,12 @@
         payoutsByDate[p.date] = (payoutsByDate[p.date] || 0) + Number(p.amount);
       });
 
-      // 月初めの空白セル
       for (let i = 0; i < firstDayOfWeek; i++) {
         const emptyCell = document.createElement('div');
-        emptyCell.className = 'min-h-[66px] sm:min-h-[96px] bg-slate-50/50 min-w-0';
+        emptyCell.className = 'calendar-cell-height bg-slate-50/50 min-w-0';
         grid.appendChild(emptyCell);
       }
 
-      // 日付セル
       for (let day = 1; day <= daysInMonth; day++) {
         const ymd = formatDateYMD(currentYear, currentMonth, day);
         const dayOfWeek = new Date(currentYear, currentMonth, day).getDay();
@@ -1253,11 +1397,10 @@
         if (dayOfWeek === 0) dateNumColor = 'text-rose-500';
         if (dayOfWeek === 6) dateNumColor = 'text-sky-600';
 
-        cell.className = `min-h-[66px] sm:min-h-[98px] p-1 sm:p-2 flex flex-col justify-between text-left transition hover:bg-amber-50/70 active:bg-amber-100/70 focus:outline-none relative group overflow-hidden min-w-0 ${
+        cell.className = `calendar-cell-height flex flex-col justify-between text-left transition hover:bg-amber-50/70 active:bg-amber-100/70 focus:outline-none relative group overflow-hidden min-w-0 ${
           isToday ? 'bg-amber-50/60 ring-2 ring-inset ring-amber-400' : 'bg-white'
         }`;
 
-        // 上段: 日付数字 & 支給バッジ
         let topHtml = `<div class="w-full flex items-center justify-between gap-0.5 min-w-0">
           <span class="text-[11px] sm:text-sm font-bold shrink-0 ${
             isToday
@@ -1272,14 +1415,14 @@
         }
         topHtml += `</div>`;
 
-        // 中段・下段: お手伝いアイコンと合計金額
         let bottomHtml = '';
         if (dayRecords.length > 0) {
           const iconsPreview = dayRecords
-            .slice(0, 2)
+            .slice(0, currentDeviceMode === 'pc' ? 3 : 2)
             .map((r) => r.icon || '⭐')
             .join('');
-          const extraCount = dayRecords.length > 2 ? `+${dayRecords.length - 2}` : '';
+          const maxIcons = currentDeviceMode === 'pc' ? 3 : 2;
+          const extraCount = dayRecords.length > maxIcons ? `+${dayRecords.length - maxIcons}` : '';
 
           bottomHtml = `
             <div class="w-full mt-0.5 space-y-0.5 min-w-0">
@@ -1303,13 +1446,12 @@
         grid.appendChild(cell);
       }
 
-      // 月末の空白セル
       const totalCells = firstDayOfWeek + daysInMonth;
       const remainder = totalCells % 7;
       if (remainder !== 0) {
         for (let i = 0; i < 7 - remainder; i++) {
           const emptyCell = document.createElement('div');
-          emptyCell.className = 'min-h-[66px] sm:min-h-[96px] bg-slate-50/50 min-w-0';
+          emptyCell.className = 'calendar-cell-height bg-slate-50/50 min-w-0';
           grid.appendChild(emptyCell);
         }
       }
@@ -1710,7 +1852,6 @@
       }
     }
 
-    // お手伝いメニューのCRUD
     function renderSettingsChoreList() {
       const list = document.getElementById('settingsChoreList');
       list.innerHTML = '';
@@ -1869,7 +2010,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // JSON エクスポート / インポート（バックアップ・端末間移行）
+    // JSON エクスポート / インポート
     // -------------------------------------------------------------------------
     function exportJsonData() {
       try {
